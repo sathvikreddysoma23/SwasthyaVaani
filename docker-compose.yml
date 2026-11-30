@@ -1,19 +1,14 @@
 services:
   app:
     build: .
+    env_file:
+      - path: .env
+        required: false
     ports:
       - "3000:3000"
     environment:
       PORT: 3000
       DOCKER_COMPOSE: "1"
-      MONGODB_URI: mongodb://mongo:27017/swasthyavaani
-      MONGODB_DB: swasthyavaani
-      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
-      SARVAM_STT_MODEL: ${SARVAM_STT_MODEL:-saaras:v4}
-      SARVAM_TTS_MODEL: ${SARVAM_TTS_MODEL:-bulbul:v3}
-      SARVAM_TTS_SPEAKER: ${SARVAM_TTS_SPEAKER:-shubh}
-      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
-      NVIDIA_MODEL: ${NVIDIA_MODEL:-nvidia/nemotron-3.5-bolt-e4b}
     depends_on:
       mongo:
         condition: service_healthy
