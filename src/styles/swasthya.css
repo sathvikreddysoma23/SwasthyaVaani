@@ -1610,8 +1610,8 @@ h1 a, h2 a, h3 a, p a {
 
 .sv-workspace {
   margin: 0 auto;
-  max-width: 1140px;
-  padding: 28px 32px;
+  max-width: 1200px;
+  padding: 32px;
   width: 100%;
 }
 
@@ -1620,8 +1620,8 @@ h1 a, h2 a, h3 a, p a {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 14px;
-  margin-bottom: 22px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .sv-eyebrow {
@@ -1766,10 +1766,10 @@ h1 a, h2 a, h3 a, p a {
 
 .sv-card {
   background: #fff;
-  border: 1px solid rgba(12, 74, 62, 0.1);
+  border: 1px solid rgba(13, 74, 62, 0.1);
   border-radius: 16px;
-  box-shadow: 0 6px 20px rgba(12, 74, 62, 0.04);
-  padding: 26px;
+  box-shadow: 0 8px 24px rgba(13, 74, 62, 0.05);
+  padding: 28px;
 }
 
 .sv-btn-primary {
@@ -2152,55 +2152,48 @@ h1 a, h2 a, h3 a, p a {
 }
 
 /* ============================================================
-   3D GLASSMORPHIC DEPTH & VOICE ORB LAYOUTS
+   CLEAN ELEVATED CARDS & SUBMERGED RECESSED MIC CHANNEL
    ============================================================ */
-.sv-glass-card {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.sv-elevated-card {
+  background: #ffffff;
   border: 1px solid rgba(13, 74, 62, 0.12);
-  box-shadow: 0 10px 30px rgba(13, 74, 62, 0.06), 0 2px 8px rgba(13, 74, 62, 0.04);
-  transition: box-shadow 0.3s ease, border-color 0.3s ease;
-  will-change: transform;
+  box-shadow: 0 6px 22px rgba(13, 74, 62, 0.05), 0 1px 4px rgba(13, 74, 62, 0.04);
+  transition: transform 0.22s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.sv-glass-card:hover {
-  border-color: rgba(13, 74, 62, 0.24);
-  box-shadow: 0 22px 46px rgba(13, 74, 62, 0.14), 0 6px 16px rgba(13, 74, 62, 0.07);
+.sv-elevated-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(13, 74, 62, 0.22);
+  box-shadow: 0 14px 32px rgba(13, 74, 62, 0.1), 0 4px 10px rgba(13, 74, 62, 0.05);
 }
 
-.sv-module-card {
-  transform-style: preserve-3d;
-  perspective: 1000px;
-}
-
-.sv-circle-mic-btn {
-  width: 72px;
-  height: 72px;
+.sv-flat-mic-btn {
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.75);
-  background: linear-gradient(145deg, #0d4a3e, #126958);
+  border: 0;
+  background: #0d4a3e;
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 12px 28px rgba(13, 74, 62, 0.28);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  box-shadow: 0 0 0 4px #f7f5ee, 0 4px 12px rgba(13, 74, 62, 0.2);
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.sv-circle-mic-btn:hover {
-  transform: scale(1.06);
-  box-shadow: 0 16px 34px rgba(13, 74, 62, 0.36);
+.sv-flat-mic-btn:hover {
+  background: #125d4e;
+  transform: scale(1.04);
 }
 
-.sv-circle-mic-btn.is-listening {
-  background: linear-gradient(145deg, #b71c1c, #e53935);
-  box-shadow: 0 0 0 8px rgba(229, 57, 53, 0.18), 0 14px 30px rgba(183, 28, 28, 0.35);
+.sv-flat-mic-btn.is-listening {
+  background: #b71c1c;
+  box-shadow: 0 0 0 4px #f7f5ee, 0 0 0 8px rgba(183, 28, 28, 0.18);
 }
 
 .sv-speaker-icon-btn {
   align-items: center;
-  background: #f5f2ea;
+  background: #f7f5ee;
   border: 1px solid rgba(13, 74, 62, 0.18);
   border-radius: 999px;
   color: #0d4a3e;
@@ -2217,48 +2210,50 @@ h1 a, h2 a, h3 a, p a {
   color: #fff;
 }
 
-.sv-translator-split {
+/* 3-Column Spacious Two-Way Translator Layout */
+.sv-translator-3col {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 56px;
-  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 24px;
   align-items: stretch;
   margin-bottom: 24px;
 }
 
-.sv-translator-center-orb {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 20;
+.sv-recessed-channel {
+  width: 78px;
+  background: rgba(234, 230, 218, 0.7);
+  border: 1px solid #dcd7c9;
+  border-radius: 999px;
+  box-shadow: inset 0 2px 6px rgba(13, 74, 62, 0.08);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  pointer-events: auto;
+  justify-content: center;
+  padding: 20px 8px;
+  gap: 10px;
 }
 
 .sv-translator-role-pill {
   background: #f7f5ee;
-  border: 1.5px solid rgba(13, 74, 62, 0.24);
+  border: 1px solid #dcd7c9;
   border-radius: 999px;
-  box-shadow: 0 8px 20px rgba(13, 74, 62, 0.14);
   color: #0d4a3e;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 5px 12px;
+  padding: 4px 9px;
   white-space: nowrap;
+  text-align: center;
 }
 
-@media (max-width: 960px) {
-  .sv-translator-split {
+@media (max-width: 980px) {
+  .sv-translator-3col {
     grid-template-columns: 1fr;
     gap: 18px;
   }
-  .sv-translator-center-orb {
-    position: static;
-    transform: none;
-    margin: 4px auto;
+  .sv-recessed-channel {
+    width: 100%;
+    flex-direction: row;
+    padding: 12px 18px;
+    justify-content: center;
   }
 }

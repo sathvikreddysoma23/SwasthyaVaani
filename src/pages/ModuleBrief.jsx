@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ModuleShell from '../components/ModuleShell';
 import MotionCard from '../components/MotionCard';
-import VoiceOrb3D from '../components/VoiceOrb3D';
 import { usePatient } from '../context/PatientContext';
 import { LANGUAGES } from '../data/swasthyaData';
 import { useVoiceEngine } from '../hooks/useVoiceEngine';
@@ -164,7 +163,7 @@ export default function ModuleBrief() {
       onVoiceTranscript={(text) => handleGenerateBrief(text)}
     >
       {/* Header & Navigation (No descriptive subtitle under heading) */}
-      <div className="sv-workspace-header">
+      <div className="sv-workspace-header" style={{ marginBottom: '24px' }}>
         <div>
           <span className="sv-eyebrow">
             {isDoctor ? t('briefEyebrowDoctor') : t('briefEyebrowPatient')}
@@ -180,7 +179,7 @@ export default function ModuleBrief() {
 
       <div style={{ display: 'grid', gap: '24px', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))' }}>
         {/* LEFT CARD: Patient Voice Intake */}
-        <MotionCard index={0} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <MotionCard index={0} style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#0d4a3e' }}>
               {t('patientVoiceIntake')}
@@ -208,45 +207,44 @@ export default function ModuleBrief() {
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <label
               htmlFor="brief-captured-speech"
-              style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#4c7068', letterSpacing: '0.06em', marginBottom: '8px' }}
+              style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#4c7068', letterSpacing: '0.06em', marginBottom: '10px' }}
             >
               {t('capturedSpeechLabel')}
             </label>
             <textarea
               id="brief-captured-speech"
-              rows={6}
+              rows={7}
               value={intakeText}
               onChange={(e) => setIntakeText(e.target.value)}
               style={{
                 width: '100%',
                 flex: 1,
-                minHeight: '150px',
-                padding: '14px 16px',
+                minHeight: '220px',
+                padding: '16px',
                 borderRadius: '12px',
                 border: '1.5px solid rgba(13, 74, 62, 0.18)',
                 background: '#faf8f3',
                 fontSize: '15px',
-                lineHeight: 1.5,
+                lineHeight: 1.65,
                 resize: 'vertical',
               }}
             />
           </div>
 
-          {/* Bottom center circular deep-green mic integrated with VoiceOrb3D */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', paddingTop: '6px' }}>
-            <VoiceOrb3D isListening={voice.isListening} size={138}>
-              <button
-                type="button"
-                className={`sv-circle-mic-btn ${voice.isListening ? 'is-listening' : ''}`}
-                onClick={handleCentralMicToggle}
-                aria-label={voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
-              >
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <rect x="9" y="3" width="6" height="11" rx="3" fill="#ffffff" />
-                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
-                </svg>
-              </button>
-            </VoiceOrb3D>
+          {/* Bottom center standard flat deep-green mic */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', marginTop: '24px' }}>
+            <button
+              type="button"
+              className={`sv-flat-mic-btn ${voice.isListening ? 'is-listening' : ''}`}
+              style={{ width: '60px', height: '60px', boxShadow: '0 4px 12px rgba(13, 74, 62, 0.2)' }}
+              onClick={handleCentralMicToggle}
+              aria-label={voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" fill="#ffffff" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
+            </button>
             <span style={{ fontSize: '13.5px', fontWeight: 700, color: voice.isListening ? '#b71c1c' : '#0d4a3e' }}>
               {voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
             </span>
@@ -254,7 +252,7 @@ export default function ModuleBrief() {
         </MotionCard>
 
         {/* RIGHT CARD: Translated Speech & Clinical Notes */}
-        <MotionCard index={1} style={{ background: 'rgba(247, 245, 238, 0.92)', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <MotionCard index={1} style={{ padding: '28px', background: 'rgba(247, 245, 238, 0.94)', display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
             <div>
               <span className="sv-eyebrow">{t('translatedNotesEyebrow')}</span>
@@ -274,24 +272,24 @@ export default function ModuleBrief() {
               borderRadius: '14px',
               border: '1.5px solid rgba(13, 74, 62, 0.14)',
               borderLeft: '5px solid #0d4a3e',
-              padding: '18px 20px',
+              padding: '16px',
               flex: 1,
-              minHeight: '170px',
+              minHeight: '220px',
               display: 'flex',
               flexDirection: 'column',
-              gap: '8px',
+              gap: '10px',
             }}
           >
             <div style={{ fontSize: '12px', fontWeight: 700, color: '#d98617', letterSpacing: '0.07em' }}>
               {t('explanationLabel')}
             </div>
-            <p style={{ fontSize: '16.5px', fontWeight: 600, color: '#0d4a3e', lineHeight: 1.55, margin: 0 }}>
+            <p style={{ fontSize: '16.5px', fontWeight: 600, color: '#0d4a3e', lineHeight: 1.65, margin: 0 }}>
               {translatingOutput ? '...' : explanationText}
             </p>
           </div>
 
           {/* Read Brief Aloud with interactive language dropdown */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginTop: '16px' }}>
             <button type="button" className="sv-btn-secondary" onClick={handleReadAloud}>
               🔊 {t('readBriefAloud')}
             </button>

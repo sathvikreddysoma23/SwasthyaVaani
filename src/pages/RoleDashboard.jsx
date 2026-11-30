@@ -160,8 +160,7 @@ export default function RoleDashboard({ expectedRole }) {
                     hidden: { opacity: 0, y: 20, scale: 0.98 },
                     visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.35, ease: 'easeOut' } },
                   }}
-                  whileHover={{ y: -6, rotateX: 2, rotateY: -2, transition: { duration: 0.2 } }}
-                  style={{ transformPerspective: 1000 }}
+                  whileHover={{ y: -3, transition: { duration: 0.2 } }}
                 >
                   <Link to={mod.path} className="sv-module-card" style={{ height: '100%' }}>
                     <div className="sv-module-card__overlay" />

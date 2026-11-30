@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import ModuleShell from '../components/ModuleShell';
 import MotionCard from '../components/MotionCard';
-import VoiceOrb3D from '../components/VoiceOrb3D';
 import { usePatient } from '../context/PatientContext';
 import { LANGUAGES } from '../data/swasthyaData';
 import { useVoiceEngine } from '../hooks/useVoiceEngine';
@@ -19,7 +18,7 @@ function translateTextQuick(text, direction, targetLang) {
     if (lower.includes('blood') || lower.includes('test')) {
       return 'Do I need to come on an empty stomach for this blood test?';
     }
-    return `Translated to English: "${text}"`;
+    return `Translated (${targetLang}): "${text}"`;
   }
 
   const prefixByLang = {
@@ -33,12 +32,15 @@ function translateTextQuick(text, direction, targetLang) {
 }
 
 export default function ModuleTranslator() {
-  const { language, setLanguage, patient, t } = usePatient();
-  const langMeta = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
+  const { language, setLanguage, patient, updatePatient, t } = usePatient();
+  const navigate = useNavigate();
   const voice = useVoiceEngine(language);
 
-  // Active speaker controls which side the central 3D mic captures for
   const [activeSpeaker, setActiveSpeaker] = useState('patient');
+  const [doctorTargetLang, setDoctorTargetLang] = useState('en-IN');
+  const [patientTargetLang, setPatientTargetLang] = useState(language || 'en-IN');
+  const [readAloudLang, setReadAloudLang] = useState(language || 'en-IN');
+
   const [doctorText, setDoctorText] = useState(
     'Take Dolo 650 only if temperature is above 100 degrees, always after food.'
   );
@@ -46,6 +48,13 @@ export default function ModuleTranslator() {
     'Doctor sahab, mujhe 3 din se halka bukhar aur sookhi khansi hai.'
   );
   const [translating, setTranslating] = useState(false);
+  const [generatingBrief, setGeneratingBrief] = useState(false);
+  const [statusNotice, setStatusNotice] = useState('');
+
+  useEffect(() => {
+    setPatientTargetLang(language || 'en-IN');
+    setReadAloudLang(language || 'en-IN');
+  }, [language]);
 
   const [messages, setMessages] = useState([
     {
@@ -68,15 +77,7 @@ export default function ModuleTranslator() {
     },
   ]);
 
-  const appendTurn = async (speaker, originalText) => {
-    const clean = originalText.trim();
-    if (!clean) return;
-
-    const direction = speaker === 'patient' ? 'patient-to-doctor' : 'doctor-to-patient';
-    const targetLanguage = speaker === 'patient' ? 'en-IN' : language;
-
-    setTranslating(true);
-    let translatedText = '';
+  const translateString = async (clean, direction, targetLanguage) => {
     try {
       const response = await fetch('/api/translate', {
         method: 'POST',
@@ -89,12 +90,27 @@ export default function ModuleTranslator() {
       });
       if (!response.ok) throw new Error('Translation service unavailable');
       const result = await response.json();
-      translatedText =
-        result.translatedBy === 'nemotron'
-          ? result.translatedText
-          : translateTextQuick(clean, direction, language);
+      if (result.translatedBy === 'nemotron' && result.translatedText) {
+        return result.translatedText;
+      }
+      return result.translatedText || translateTextQuick(clean, direction, targetLanguage);
     } catch {
-      translatedText = translateTextQuick(clean, direction, language);
+      return translateTextQuick(clean, direction, targetLanguage);
+    }
+  };
+
+  const appendTurn = async (speaker, originalText) => {
+    const clean = originalText.trim();
+    if (!clean) return;
+
+    const direction = speaker === 'patient' ? 'patient-to-doctor' : 'doctor-to-patient';
+    const targetLanguage = speaker === 'patient' ? doctorTargetLang : patientTargetLang;
+
+    setStatusNotice('');
+    setTranslating(true);
+    let translatedText = '';
+    try {
+      translatedText = await translateString(clean, direction, targetLanguage);
     } finally {
       setTranslating(false);
     }
@@ -110,7 +126,7 @@ export default function ModuleTranslator() {
     const newItem = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       speaker,
-      originalLang: speaker === 'patient' ? language : 'en-IN',
+      originalLang: speaker === 'patient' ? patientTargetLang : doctorTargetLang,
       originalText: clean,
       translatedLang: targetLanguage,
       translatedText,
@@ -118,7 +134,31 @@ export default function ModuleTranslator() {
     };
 
     setMessages((prev) => [...prev, newItem]);
-    voice.speak(translatedText, newItem.translatedLang);
+    voice.speak(translatedText, targetLanguage);
+  };
+
+  const handleDoctorLangSelect = async (e) => {
+    const nextCode = e.target.value;
+    setDoctorTargetLang(nextCode);
+    if (patientText.trim()) {
+      setTranslating(true);
+      const translated = await translateString(patientText.trim(), 'patient-to-doctor', nextCode);
+      setDoctorText(translated);
+      setTranslating(false);
+    }
+  };
+
+  const handlePatientLangSelect = async (e) => {
+    const nextCode = e.target.value;
+    setPatientTargetLang(nextCode);
+    setReadAloudLang(nextCode);
+    setLanguage(nextCode);
+    if (doctorText.trim()) {
+      setTranslating(true);
+      const translated = await translateString(doctorText.trim(), 'doctor-to-patient', nextCode);
+      setPatientText(translated);
+      setTranslating(false);
+    }
   };
 
   const handleCentralMicToggle = () => {
@@ -126,11 +166,64 @@ export default function ModuleTranslator() {
       voice.stopListening();
       return;
     }
-    const listenLang = activeSpeaker === 'doctor' ? 'en-IN' : language;
+    const listenLang = activeSpeaker === 'doctor' ? doctorTargetLang : patientTargetLang;
     voice.startListening(listenLang, (finalText) => {
       appendTurn(activeSpeaker, finalText);
     });
   };
+
+  const handleReadBriefAloud = async () => {
+    const source = patientText.trim() || doctorText.trim();
+    if (!source) return;
+    if (readAloudLang === patientTargetLang) {
+      voice.speak(source, readAloudLang);
+      return;
+    }
+    setTranslating(true);
+    const localized = await translateString(source, 'doctor-to-patient', readAloudLang);
+    setTranslating(false);
+    voice.speak(localized, readAloudLang);
+  };
+
+  const handleGenerateBriefFromConsult = async () => {
+    const source = patientText.trim() || doctorText.trim();
+    if (!source) return;
+    setGeneratingBrief(true);
+    setStatusNotice('');
+    try {
+      const res = await fetch('/api/brief/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transcript: source,
+          token: patient.token,
+          history: patient.history,
+        }),
+      });
+      if (!res.ok) throw new Error('API unavailable');
+      const data = await res.json();
+      const summary = data.brief?.chiefComplaint || source;
+      updatePatient({
+        complaint: summary,
+        duration: data.brief?.duration || patient.duration,
+      });
+      setStatusNotice(t('confirmedContinueNotice'));
+    } catch {
+      updatePatient({ complaint: source });
+      setStatusNotice(t('confirmedContinueNotice'));
+    } finally {
+      setGeneratingBrief(false);
+    }
+  };
+
+  const handleConfirmContinue = () => {
+    setStatusNotice(t('confirmedContinueNotice'));
+    setTimeout(() => {
+      navigate('/module/prescription');
+    }, 550);
+  };
+
+  const patientLangMeta = LANGUAGES.find((l) => l.code === patientTargetLang) || LANGUAGES[0];
 
   return (
     <ModuleShell
@@ -141,47 +234,63 @@ export default function ModuleTranslator() {
       ]}
       onVoiceTranscript={(text) => appendTurn(activeSpeaker, text)}
     >
-      <div className="sv-workspace-header">
+      {/* Header without subtitle + Open Pre-Visit Brief top-right CTA */}
+      <div className="sv-workspace-header" style={{ marginBottom: '24px' }}>
         <div>
-          <span className="sv-eyebrow">{t('translatorEyebrow')} · {patient.doctor}</span>
+          <span className="sv-eyebrow">{t('translatorEyebrow')}</span>
           <h1 className="sv-page-title">{t('translatorTitle')}</h1>
         </div>
-        <Link to="/module/prescription" className="sv-btn-primary">
-          {t('explainRxBtn')}
+        <Link to="/module/brief" className="sv-btn-primary">
+          {t('openPreVisitBriefBtn')}
         </Link>
       </div>
 
-      {/* Two equal side-by-side glassmorphic cards with Central 3D Mic Trigger */}
-      <div className="sv-translator-split">
+      {/* Clean Spacious 3-Column Layout with Submerged Flat Mic Channel */}
+      <div className="sv-translator-3col">
         {/* LEFT CARD: Doctor Section */}
         <MotionCard
           index={0}
           style={{
+            padding: '28px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '14px',
-            minHeight: '340px',
-            paddingRight: '34px',
+            gap: '16px',
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <h2 style={{ fontSize: '23px', fontWeight: 700, color: '#0d4a3e' }}>
+              <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#0d4a3e' }}>
                 {t('doctorHeading')}
               </h2>
               <button
                 type="button"
                 className="sv-speaker-icon-btn"
-                onClick={() => voice.speak(doctorText, 'en-IN')}
-                title="Play Doctor text in English"
-                aria-label="Speak Doctor English text"
+                onClick={() => voice.speak(doctorText, doctorTargetLang)}
+                title="Read Doctor speech aloud"
+                aria-label="Speak Doctor text"
               >
                 🔊
               </button>
             </div>
-            <span style={{ fontSize: '12px', fontWeight: 700, background: '#f5f2ea', padding: '4px 10px', borderRadius: '999px', color: '#0d4a3e' }}>
-              English (en-IN)
-            </span>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#4c7068' }}>
+                {t('translateToLabel')}
+              </span>
+              <select
+                aria-label="Doctor translate language"
+                value={doctorTargetLang}
+                onChange={handleDoctorLangSelect}
+                className="sv-form-input"
+                style={{ width: 'auto', minWidth: '126px', padding: '6px 10px', fontSize: '13px', fontWeight: 700 }}
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <textarea
@@ -191,18 +300,18 @@ export default function ModuleTranslator() {
             style={{
               width: '100%',
               flex: 1,
-              minHeight: '185px',
-              padding: '14px 16px',
+              minHeight: '240px',
+              padding: '16px',
               borderRadius: '12px',
               border: '1.5px solid rgba(13, 74, 62, 0.16)',
               background: '#faf8f3',
               fontSize: '15.5px',
-              lineHeight: 1.5,
+              lineHeight: 1.65,
               resize: 'vertical',
             }}
           />
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: 'auto' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: 'auto' }}>
             <button
               type="button"
               className="sv-btn-primary"
@@ -214,29 +323,39 @@ export default function ModuleTranslator() {
           </div>
         </MotionCard>
 
-        {/* CENTRAL 3D AUDIO-REACTIVE MIC OVERLAPPING BOUNDARY */}
-        <div className="sv-translator-center-orb">
-          <VoiceOrb3D isListening={voice.isListening} size={146}>
-            <button
-              type="button"
-              className={`sv-circle-mic-btn ${voice.isListening ? 'is-listening' : ''}`}
-              onClick={handleCentralMicToggle}
-              aria-label={voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
-            >
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect x="9" y="3" width="6" height="11" rx="3" fill="#ffffff" />
-                <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
-              </svg>
-            </button>
-          </VoiceOrb3D>
+        {/* MIDDLE CHANNEL: Submerged Recessed Track with Flat Circular Deep-Green Mic */}
+        <div className="sv-recessed-channel">
+          <button
+            type="button"
+            className={`sv-flat-mic-btn ${voice.isListening ? 'is-listening' : ''}`}
+            onClick={handleCentralMicToggle}
+            aria-label={voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" fill="#ffffff" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+          </button>
+
+          <span
+            style={{
+              fontSize: '11.5px',
+              fontWeight: 700,
+              color: voice.isListening ? '#b71c1c' : '#0d4a3e',
+              textAlign: 'center',
+              lineHeight: 1.25,
+            }}
+          >
+            {voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
+          </span>
 
           <button
             type="button"
             className="sv-translator-role-pill"
             onClick={() => setActiveSpeaker((prev) => (prev === 'patient' ? 'doctor' : 'patient'))}
-            title="Switch central microphone speaker"
+            title="Switch active microphone speaker"
           >
-            {activeSpeaker === 'patient' ? `${t('speakingAsPatient')} (${langMeta.short})` : t('speakingAsDoctor')} ⇄
+            {activeSpeaker === 'patient' ? `${t('speakingAsPatient')} (${patientLangMeta.short})` : t('speakingAsDoctor')} ⇄
           </button>
         </div>
 
@@ -244,42 +363,46 @@ export default function ModuleTranslator() {
         <MotionCard
           index={1}
           style={{
+            padding: '28px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '14px',
-            minHeight: '340px',
-            paddingLeft: '34px',
+            gap: '16px',
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <h2 style={{ fontSize: '23px', fontWeight: 700, color: '#0d4a3e' }}>
+              <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#0d4a3e' }}>
                 {t('patientHeading')}
               </h2>
               <button
                 type="button"
                 className="sv-speaker-icon-btn"
-                onClick={() => voice.speak(patientText, language)}
-                title={`Play Patient text in ${langMeta.name}`}
+                onClick={() => voice.speak(patientText, patientTargetLang)}
+                title={`Play Patient text in ${patientLangMeta.name}`}
                 aria-label="Speak Patient native text"
               >
                 🔊
               </button>
             </div>
 
-            <select
-              aria-label={t('preferredLanguage')}
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="sv-form-input"
-              style={{ width: 'auto', minWidth: '126px', padding: '6px 10px', fontSize: '13px', fontWeight: 700 }}
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#4c7068' }}>
+                {t('translateToLabel')}
+              </span>
+              <select
+                aria-label={t('preferredLanguage')}
+                value={patientTargetLang}
+                onChange={handlePatientLangSelect}
+                className="sv-form-input"
+                style={{ width: 'auto', minWidth: '126px', padding: '6px 10px', fontSize: '13px', fontWeight: 700 }}
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <textarea
@@ -289,32 +412,77 @@ export default function ModuleTranslator() {
             style={{
               width: '100%',
               flex: 1,
-              minHeight: '185px',
-              padding: '14px 16px',
+              minHeight: '240px',
+              padding: '16px',
               borderRadius: '12px',
               border: '1.5px solid rgba(13, 74, 62, 0.16)',
               background: '#faf8f3',
               fontSize: '15.5px',
-              lineHeight: 1.5,
+              lineHeight: 1.65,
               resize: 'vertical',
             }}
           />
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: 'auto', justifyContent: 'flex-end' }}>
+          {/* Read Brief Aloud + Translate + Generate Doctor Brief + Confirm & Continue */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginTop: '16px' }}>
+            <button type="button" className="sv-btn-secondary" onClick={handleReadBriefAloud}>
+              🔊 {t('readBriefAloud')}
+            </button>
+
+            <select
+              aria-label="Read aloud language"
+              value={readAloudLang}
+              onChange={(e) => setReadAloudLang(e.target.value)}
+              className="sv-form-input"
+              style={{ width: 'auto', minWidth: '124px', padding: '8px 10px', fontSize: '13px', fontWeight: 700 }}
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+
             <button
               type="button"
-              className="sv-btn-primary"
+              className="sv-btn-secondary"
               disabled={translating}
               onClick={() => appendTurn('patient', patientText)}
             >
               {t('translateToDoctorBtn')}
             </button>
           </div>
+
+          {statusNotice && (
+            <div style={{ background: '#d9edd4', color: '#0d4a3e', padding: '8px 12px', borderRadius: '10px', fontSize: '13px', fontWeight: 700 }}>
+              ✓ {statusNotice}
+            </div>
+          )}
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: 'auto', paddingTop: '4px' }}>
+            <button
+              type="button"
+              className="sv-btn-primary"
+              disabled={generatingBrief}
+              onClick={handleGenerateBriefFromConsult}
+            >
+              {generatingBrief ? t('generatingBrief') : t('generateBriefBtn')}
+            </button>
+
+            <button
+              type="button"
+              className="sv-btn-secondary"
+              style={{ borderColor: '#0d4a3e', background: '#fff' }}
+              onClick={handleConfirmContinue}
+            >
+              ✓ {t('confirmContinueBtn')}
+            </button>
+          </div>
         </MotionCard>
       </div>
 
       {/* Scrollable Live Bilingual Consultation History */}
-      <MotionCard index={2}>
+      <MotionCard index={2} style={{ padding: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
           <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#0d4a3e' }}>
             {t('feedTitle')} ({messages.length} {t('turnsWord')})

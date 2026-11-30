@@ -30,7 +30,7 @@ export const MODULES = [
   {
     id: 'translator',
     path: '/module/translator',
-    title: 'Real-Time Two-Way Clinical Translator',
+    title: 'Two-Way Translator',
     shortTitle: 'Two-Way Translator',
     summary:
       'Split-screen consultation desk translating regional patient speech into English for the doctor and clinical advice back into natural spoken regional audio.',
