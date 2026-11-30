@@ -1,0 +1,183 @@
+export const INITIAL_QUEUE = {
+  'OP-204': {
+    token: 'OP-204',
+    patientName: 'Ramesh Kumar',
+    age: 54,
+    department: 'General Medicine',
+    room: 'Room 204, 2nd Floor',
+    doctor: 'Dr. Ananya Rao',
+    queueAhead: 3,
+    waitMinutes: 12,
+    language: 'hi-IN',
+    complaint: 'Persistent mild fever and dry cough for 3 days',
+  },
+};
+
+export const NAV_ROUTES = {
+  'room-204': {
+    id: 'room-204',
+    label: 'Room 204 — General Medicine',
+    floor: '2nd Floor, Wing B',
+    estimatedWalk: '3 mins walk',
+    steps: [
+      'Start at Reception Desk (Ground Floor Atrium).',
+      'Walk straight 20 metres past Pharmacy Counter toward Central Lift Lobby.',
+      'Take Lift B up to the 2nd Floor.',
+      'Turn right out of the lift — Room 204 (Dr. Ananya Rao) is the second door on your left.',
+    ],
+  },
+  'cardiology-lab': {
+    id: 'cardiology-lab',
+    label: 'Cardiology & ECG Lab',
+    floor: '1st Floor, Wing A',
+    estimatedWalk: '2.5 mins walk',
+    steps: [
+      'Start at Reception Desk (Ground Floor Atrium).',
+      'Turn left toward Wing A Corridor past the Blood Collection Desk.',
+      'Take Staircase A or Lift A up to the 1st Floor.',
+      'Cardiology & ECG Lab is straight ahead through the double glass doors.',
+    ],
+  },
+  billing: {
+    id: 'billing',
+    label: 'OP Billing & Insurance Desk',
+    floor: 'Ground Floor, East Hall',
+    estimatedWalk: '1 min walk',
+    steps: [
+      'Start at Reception Desk (Ground Floor Atrium).',
+      'Turn right along the main waiting hall.',
+      'Counters 4 to 7 (Aarogyasri, CGHS & Cashless Billing) are directly in front of you.',
+    ],
+  },
+  pharmacy: {
+    id: 'pharmacy',
+    label: '24/7 Hospital Pharmacy',
+    floor: 'Ground Floor, Main Lobby',
+    estimatedWalk: '45 secs walk',
+    steps: [
+      'Start at Reception Desk (Ground Floor Atrium).',
+      'Walk forward 15 metres toward the East Exit.',
+      'The 24/7 Pharmacy window is on your right beside the seating zone.',
+    ],
+  },
+  emergency: {
+    id: 'emergency',
+    label: 'Wing A Emergency & Casualty',
+    floor: 'Ground Floor, Wing A',
+    estimatedWalk: '1.5 mins walk (Priority)',
+    steps: [
+      'Leave the OP waiting area immediately via the red floor strip.',
+      'Follow the red Emergency directional arrows straight to Wing A.',
+      'Enter Bay 1 — Triage Nurse and Casualty Doctor are on immediate standby.',
+    ],
+  },
+};
+
+export const RX_PRESETS = {
+  viral: {
+    id: 'viral',
+    title: 'Viral Fever & Cough Rx',
+    doctor: 'Dr. Ananya Rao (General Medicine)',
+    date: 'Issued for Token OP-204',
+    medicines: [
+      {
+        name: 'Paracetamol 650 mg (Dolo 650)',
+        dosage: '1 tablet',
+        frequency: 'Morning & Night (or if fever > 100°F)',
+        timing: { morning: true, afternoon: false, night: true, meal: 'After food' },
+        duration: '3 days',
+        purpose: 'Controls fever and body aches safely.',
+        spoken: {
+          'en-IN': 'Take one Paracetamol 650 tablet in the morning and one at night after eating food for three days.',
+          'hi-IN': 'पैरासिटामोल 650 की एक गोली सुबह और एक गोली रात को खाना खाने के बाद तीन दिन तक लें।',
+          'te-IN': 'పారాసెటమాల్ 650 ఒక టాబ్లెట్ ఉదయం మరియు రాత్రి భోజనం తర్వాత మూడు రోజుల పాటు వేసుకోండి.',
+          'ta-IN': 'பாராசிட்டமால் 650 ஒரு மாத்திரை காலை மற்றும் இரவு உணவுக்குப் பிறகு மூன்று நாட்கள் எடுத்துக்கொள்ளுங்கள்.',
+          'kn-IN': 'ಪ್ಯಾರಸಿಟಮಾಲ್ 650 ಒಂದು ಮಾತ್ರೆಯನ್ನು ಬೆಳಿಗ್ಗೆ ಮತ್ತು ರಾತ್ರಿ ಊಟದ ನಂತರ ಮೂರು ದಿನಗಳ ಕಾಲ ತೆಗೆದುಕೊಳ್ಳಿ.',
+        },
+      },
+      {
+        name: 'Cetirizine 10 mg',
+        dosage: '1 tablet',
+        frequency: 'Night only',
+        timing: { morning: false, afternoon: false, night: true, meal: 'After dinner' },
+        duration: '5 days',
+        purpose: 'Relieves runny nose, sneezing, and throat irritation.',
+        spoken: {
+          'en-IN': 'Take one Cetirizine tablet at bedtime after dinner for five days. It may cause mild sleepiness.',
+          'hi-IN': 'सिटिरीज़ीन की एक गोली रात को सोने से पहले खाना खाकर पाँच दिन तक लें। इससे हल्की नींद आ सकती है।',
+          'te-IN': 'సెటిరిజైన్ ఒక టాబ్లెట్ రాత్రి భోజనం తర్వాత నిద్రపోయే ముందు ఐదు రోజులు వేసుకోండి.',
+          'ta-IN': 'செட்டிரிசைன் ஒரு மாத்திரை இரவு உணவுக்குப் பிறகு தூங்கும் முன் ஐந்து நாட்கள் எடுத்துக்கொள்ளுங்கள்.',
+          'kn-IN': 'ಸೆಟಿರಿಜಿನ್ ಒಂದು ಮಾತ್ರೆಯನ್ನು ರಾತ್ರಿ ಊಟದ ನಂತರ ಮಲಗುವ ಮುನ್ನ ಐದು ದಿನ ತೆಗೆದುಕೊಳ್ಳಿ.',
+        },
+      },
+      {
+        name: 'Ambroxol + Guaifenesin Syrup',
+        dosage: '10 ml (2 teaspoons)',
+        frequency: 'Morning, Afternoon & Night',
+        timing: { morning: true, afternoon: true, night: true, meal: 'After food' },
+        duration: '5 days',
+        purpose: 'Loosens chest phlegm and eases dry cough.',
+        spoken: {
+          'en-IN': 'Take 10 ml of cough syrup three times a day after meals for five days.',
+          'hi-IN': 'खांसी की सिरप 10 एमएल दिन में तीन बार खाना खाने के बाद पाँच दिन तक लें।',
+          'te-IN': 'దగ్గు సిరప్ 10 ఎంఎల్ రోజుకు మూడు సార్లు భోజనం తర్వాత ఐదు రోజులు తాగండి.',
+          'ta-IN': 'இருமல் சிரப் 10 மிலி தினமும் மூன்று வேளை உணவுக்குப் பிறகு ஐந்து நாட்கள் குடிக்கவும்.',
+          'kn-IN': 'ಕೆಮ್ಮಿನ ಸಿರಪ್ 10 ಎಂಎಲ್ ದಿನಕ್ಕೆ ಮೂರು ಬಾರಿ ಊಟದ ನಂತರ ಐದು ದಿನ ಕುಡಿಯಿರಿ.',
+        },
+      },
+    ],
+  },
+  chronic: {
+    id: 'chronic',
+    title: 'BP & Diabetes Maintenance Rx',
+    doctor: 'Dr. Ananya Rao (General Medicine)',
+    date: 'Issued for Token OP-204',
+    medicines: [
+      {
+        name: 'Metformin 500 mg SR',
+        dosage: '1 tablet',
+        frequency: 'Morning & Night',
+        timing: { morning: true, afternoon: false, night: true, meal: 'With / After food' },
+        duration: '30 days (Ongoing)',
+        purpose: 'Keeps daily fasting and post-meal blood sugar steady.',
+        spoken: {
+          'en-IN': 'Take one Metformin 500 mg tablet after breakfast and one after dinner daily without skipping.',
+          'hi-IN': 'मेटफॉर्मिन 500 की एक गोली रोज़ सुबह नाश्ते के बाद और एक रात को खाने के बाद नियमित रूप से लें।',
+          'te-IN': 'మెట్‌ఫార్మిన్ 500 టాబ్లెట్ ప్రతిరోజూ ఉదయం అల్పాహారం తర్వాత మరియు రాత్రి భోజనం తర్వాత వేసుకోండి.',
+          'ta-IN': 'மெட்ஃபார்மின் 500 மாத்திரையை தினமும் காலை மற்றும் இரவு உணவுக்குப் பிறகு தவறாமல் எடுத்துக்கொள்ளுங்கள்.',
+          'kn-IN': 'ಮೆಟ್‌ಫಾರ್ಮಿನ್ 500 ಮಾತ್ರೆಯನ್ನು ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ ಮತ್ತು ರಾತ್ರಿ ಊಟದ ನಂತರ ತಪ್ಪದೇ ತೆಗೆದುಕೊಳ್ಳಿ.',
+        },
+      },
+      {
+        name: 'Amlodipine 5 mg',
+        dosage: '1 tablet',
+        frequency: 'Morning only',
+        timing: { morning: true, afternoon: false, night: false, meal: 'Before/After breakfast' },
+        duration: '30 days (Ongoing)',
+        purpose: 'Maintains healthy blood pressure throughout the day.',
+        spoken: {
+          'en-IN': 'Take one Amlodipine 5 mg tablet every morning at the same time to control blood pressure.',
+          'hi-IN': 'बीपी नियंत्रित रखने के लिए एम्लोडिपिन 5 एमजी की एक गोली रोज़ सुबह एक ही समय पर लें।',
+          'te-IN': 'బీపీ నియంత్రణ కోసం అమ్లోడిపైన్ 5 ఎంజీ టాబ్లెట్ ప్రతిరోజూ ఉదయం ఒకే సమయానికి వేసుకోండి.',
+          'ta-IN': 'ரத்த அழுத்தத்தை கட்டுப்படுத்த ஆம்லோடிபைன் 5 மிகி மாத்திரையை தினமும் காலை ஒரே நேரத்தில் எடுத்துக்கொள்ளுங்கள்.',
+          'kn-IN': 'ರಕ್ತದೊತ್ತಡ ನಿಯಂತ್ರಣಕ್ಕಾಗಿ ಆಮ್ಲೋಡಿಪಿನ್ 5 ಎಂಜಿ ಮಾತ್ರೆಯನ್ನು ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ ಒಂದೇ ಸಮಯಕ್ಕೆ ತೆಗೆದುಕೊಳ್ಳಿ.',
+        },
+      },
+      {
+        name: 'Pantoprazole 40 mg',
+        dosage: '1 tablet',
+        frequency: 'Morning (Empty stomach)',
+        timing: { morning: true, afternoon: false, night: false, meal: 'Before breakfast' },
+        duration: '14 days',
+        purpose: 'Protects stomach lining from acidity.',
+        spoken: {
+          'en-IN': 'Take one Pantoprazole 40 mg tablet early in the morning on an empty stomach, 30 minutes before breakfast.',
+          'hi-IN': 'पैंटोप्राज़ोल 40 एमजी की एक गोली सुबह खाली पेट नाश्ते से 30 मिनट पहले लें।',
+          'te-IN': 'పాంటోప్రజోల్ 40 ఎంజీ టాబ్లెట్ ఉదయం ఖాళీ కడుపుతో అల్పాహారానికి 30 నిమిషాల ముందు వేసుకోండి.',
+          'ta-IN': 'பான்டோபிரசோல் 40 மிகி மாத்திரையை காலை வெறும் வயிற்றில் உணவுக்கு 30 நிமிடம் முன் எடுத்துக்கொள்ளுங்கள்.',
+          'kn-IN': 'ಪ್ಯಾಂಟೊಪ್ರಜೋಲ್ 40 ಎಂಜಿ ಮಾತ್ರೆಯನ್ನು ಬೆಳಿಗ್ಗೆ ಖಾಲಿ ಹೊಟ್ಟೆಯಲ್ಲಿ ತಿಂಡಿಗೆ 30 ನಿಮಿಷ ಮುನ್ನ ತೆಗೆದುಕೊಳ್ಳಿ.',
+        },
+      },
+    ],
+  },
+};

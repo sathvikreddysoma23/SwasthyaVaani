@@ -1,0 +1,106 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { usePatient } from '../context/PatientContext';
+import { MODULES } from '../data/swasthyaData';
+
+export default function Footer() {
+  const { currentUser, openAuthModal } = usePatient();
+
+  const handleFeatureClick = (modTitle, e) => {
+    if (!currentUser) {
+      e.preventDefault();
+      openAuthModal('signup', `Please sign up or log in first to open "${modTitle}".`);
+    }
+  };
+
+  return (
+    <footer className="footer">
+      <div className="footer__background">
+        <div className="container">
+          <div className="footer__inner">
+            <div className="footer__top">
+              <div className="footer__top__left">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '18px' }}>
+                  <svg width="48" height="48" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <rect width="64" height="64" rx="16" fill="#fcf9f1" />
+                    <path d="M18 32c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="#004540" strokeWidth="3.5" strokeLinecap="round" />
+                    <rect x="27" y="21" width="10" height="18" rx="5" fill="#ffa737" />
+                    <path d="M22 33a10 10 0 0 0 20 0M32 43v7M25 50h14" stroke="#004540" strokeWidth="3" strokeLinecap="round" />
+                  </svg>
+                  <div>
+                    <div style={{ fontSize: '24px', fontWeight: 700 }}>SwasthyaVaani</div>
+                    <div style={{ fontSize: '11px', letterSpacing: '0.12em', color: '#ffa737', fontWeight: 700 }}>
+                      HOSPITAL VOICE COMPANION
+                    </div>
+                  </div>
+                </div>
+                <p style={{ color: 'hsla(60, 44%, 96%, 0.78)', fontSize: '15px', lineHeight: 1.5 }}>
+                  Multilingual, voice-first OPD navigation, triage, doctor briefing, and prescription clarity for Indian
+                  multi-specialty hospitals.
+                </p>
+              </div>
+
+              <div className="footer__top__right">
+                <div className="footer__nav">
+                  <div>
+                    <h4>Navigation &amp; Triage</h4>
+                    <ul>
+                      {MODULES.slice(0, 2).map((m) => (
+                        <li key={m.id}>
+                          <Link to={m.path} onClick={(e) => handleFeatureClick(m.title, e)}>
+                            {m.shortTitle}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h4>Clinical &amp; Pharmacy Voice</h4>
+                    <ul>
+                      {MODULES.slice(2).map((m) => (
+                        <li key={m.id}>
+                          <Link to={m.path} onClick={(e) => handleFeatureClick(m.title, e)}>
+                            {m.shortTitle}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="footer__company-info">
+                  <div>
+                    <div style={{ fontSize: '13px', color: '#c9e4bf', fontWeight: 700 }}>24/7 HOSPITAL VOICE DESK</div>
+                    <a href="tel:18002048226" style={{ fontSize: '24px', fontWeight: 700, color: '#ffa737', display: 'block' }}>
+                      1800-204-8226
+                    </a>
+                    <a
+                      href="mailto:support@swasthyavoiceai.gmail.com"
+                      style={{ fontSize: '15px', fontWeight: 700, color: '#fcf9f1', textDecoration: 'underline', marginTop: '4px', display: 'inline-block' }}
+                    >
+                      support@swasthyavoiceai.gmail.com
+                    </a>
+                  </div>
+                  <div style={{ fontSize: '15px', color: 'hsla(60, 44%, 96%, 0.8)' }}>
+                    Languages: EN • हिन्दी • తెలుగు • தமிழ் • ಕನ್ನಡ
+                  </div>
+                  <div style={{ fontSize: '14px', color: '#c9e4bf', fontWeight: 700 }}>
+                    Access Code: SWASTHYA24
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="footer__bottom">
+              <p>© 2026 SwasthyaVaani. Voice-first healthcare navigation companion.</p>
+              <p style={{ color: '#ffa737', fontWeight: 700 }}>
+                Safety Notice: Not a medical diagnosis. Red-flag symptoms escalate immediately to Wing A Emergency.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
