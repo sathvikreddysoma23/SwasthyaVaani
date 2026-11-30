@@ -2,14 +2,15 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { usePatient } from '../context/PatientContext';
 import { MODULES } from '../data/swasthyaData';
+import { MODULES_I18N } from '../i18n/translations';
 
 export default function Footer() {
-  const { currentUser, openAuthModal } = usePatient();
+  const { currentUser, openAuthModal, language, t } = usePatient();
 
   const handleFeatureClick = (modTitle, e) => {
     if (!currentUser) {
       e.preventDefault();
-      openAuthModal('signup', `Please sign up or log in first to open "${modTitle}".`);
+      openAuthModal('signup', t('authSubSignup'));
     }
   };
 
@@ -30,48 +31,53 @@ export default function Footer() {
                   <div>
                     <div style={{ fontSize: '24px', fontWeight: 700 }}>SwasthyaVaani</div>
                     <div style={{ fontSize: '11px', letterSpacing: '0.12em', color: '#ffa737', fontWeight: 700 }}>
-                      HOSPITAL VOICE COMPANION
+                      {t('brandTag')}
                     </div>
                   </div>
                 </div>
                 <p style={{ color: 'hsla(60, 44%, 96%, 0.78)', fontSize: '15px', lineHeight: 1.5 }}>
-                  Multilingual, voice-first OPD navigation, doctor pre-briefs, clinical translation, and prescription
-                  clarity for Indian multi-specialty hospitals.
+                  {t('footerDesc')}
                 </p>
               </div>
 
               <div className="footer__top__right">
                 <div className="footer__nav">
                   <div>
-                    <h4>Navigation &amp; Pre-Brief</h4>
+                    <h4>{t('footerCol1')}</h4>
                     <ul>
-                      {MODULES.slice(0, 2).map((m) => (
-                        <li key={m.id}>
-                          <Link to={m.path} onClick={(e) => handleFeatureClick(m.title, e)}>
-                            {m.shortTitle}
-                          </Link>
-                        </li>
-                      ))}
+                      {MODULES.slice(0, 2).map((m) => {
+                        const loc = MODULES_I18N[m.id]?.[language] || MODULES_I18N[m.id]?.['en-IN'];
+                        return (
+                          <li key={m.id}>
+                            <Link to={m.path} onClick={(e) => handleFeatureClick(loc?.title || m.title, e)}>
+                              {loc?.shortTitle || m.shortTitle}
+                            </Link>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
 
                   <div>
-                    <h4>Translation &amp; Prescription</h4>
+                    <h4>{t('footerCol2')}</h4>
                     <ul>
-                      {MODULES.slice(2).map((m) => (
-                        <li key={m.id}>
-                          <Link to={m.path} onClick={(e) => handleFeatureClick(m.title, e)}>
-                            {m.shortTitle}
-                          </Link>
-                        </li>
-                      ))}
+                      {MODULES.slice(2).map((m) => {
+                        const loc = MODULES_I18N[m.id]?.[language] || MODULES_I18N[m.id]?.['en-IN'];
+                        return (
+                          <li key={m.id}>
+                            <Link to={m.path} onClick={(e) => handleFeatureClick(loc?.title || m.title, e)}>
+                              {loc?.shortTitle || m.shortTitle}
+                            </Link>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 </div>
 
                 <div className="footer__company-info">
                   <div>
-                    <div style={{ fontSize: '13px', color: '#c9e4bf', fontWeight: 700 }}>24/7 HOSPITAL VOICE DESK</div>
+                    <div style={{ fontSize: '13px', color: '#c9e4bf', fontWeight: 700 }}>{t('footerDeskTitle')}</div>
                     <a href="tel:18002048226" style={{ fontSize: '24px', fontWeight: 700, color: '#ffa737', display: 'block' }}>
                       1800-204-8226
                     </a>
@@ -83,20 +89,18 @@ export default function Footer() {
                     </a>
                   </div>
                   <div style={{ fontSize: '15px', color: 'hsla(60, 44%, 96%, 0.8)' }}>
-                    Languages: EN • हिन्दी • తెలుగు • தமிழ் • ಕನ್ನಡ
+                    {t('footerLanguages')}
                   </div>
                   <div style={{ fontSize: '14px', color: '#c9e4bf', fontWeight: 700 }}>
-                    Access Code: SWASTHYA24
+                    {t('hospitalAccessCode')}: SWASTHYA24
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="footer__bottom">
-              <p>© 2026 SwasthyaVaani. Voice-first healthcare navigation companion.</p>
-              <p style={{ color: '#ffa737', fontWeight: 700 }}>
-                Safety Notice: Not a medical diagnosis. Red-flag symptoms escalate immediately to Wing A Emergency.
-              </p>
+              <p>{t('footerCopy')}</p>
+              <p style={{ color: '#ffa737', fontWeight: 700 }}>{t('footerNotice')}</p>
             </div>
           </div>
         </div>

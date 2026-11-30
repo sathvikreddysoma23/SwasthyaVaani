@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { usePatient } from '../context/PatientContext';
 import { INSIGHTS_ARTICLES } from '../data/swasthyaData';
 import { ArrowCircleRightIcon } from './Icons';
 
 export default function InsightsGrid() {
   const [activeArticle, setActiveArticle] = useState(null);
+  const { t } = usePatient();
 
   return (
     <>
@@ -11,7 +13,7 @@ export default function InsightsGrid() {
         <div className="container">
           <div className="home-news__inner">
             <div className="home-news__row-top">
-              <h2 className="title__heading mb0">Hospital Accessibility Insights &amp; Research</h2>
+              <h2 className="title__heading mb0">{t('insightsTitle')}</h2>
             </div>
 
             <div className="sv-insights-grid">
@@ -32,7 +34,7 @@ export default function InsightsGrid() {
                     <div className="text">{article.excerpt}</div>
                     <div className="readmore_link">
                       <p>
-                        Read insight <ArrowCircleRightIcon />
+                        {t('readInsight')} <ArrowCircleRightIcon />
                       </p>
                     </div>
                   </div>
@@ -49,7 +51,7 @@ export default function InsightsGrid() {
             <button
               type="button"
               onClick={() => setActiveArticle(null)}
-              aria-label="Close insight"
+              aria-label={t('close')}
               style={{
                 position: 'absolute',
                 top: '18px',

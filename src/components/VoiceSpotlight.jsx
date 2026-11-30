@@ -6,7 +6,7 @@ import { VoiceSpotlightVisual } from './SwasthyaArtwork';
 
 export default function VoiceSpotlight() {
   const [copied, setCopied] = useState(false);
-  const { currentUser, activeRole, openAuthModal } = usePatient();
+  const { currentUser, activeRole, openAuthModal, t } = usePatient();
 
   const handleCopyCode = () => {
     navigator.clipboard?.writeText('SWASTHYA24');
@@ -19,26 +19,26 @@ export default function VoiceSpotlight() {
       <div className="container">
         <div className="financial-guidance__container">
           <div className="financial-guidance__info">
-            <h2 className="financial-guidance__title">Zero-Friction Hospital Voice Companion</h2>
+            <h2 className="financial-guidance__title">{t('spotlightTitle')}</h2>
 
             <div className="financial-guidance__content">
-              <p>Sign up once as a Patient, Doctor, or Hospital Management team to unlock your tailored workspace.</p>
+              <p>{t('spotlightIntro')}</p>
               <ul>
-                <li><strong>Voice-Guided Navigation:</strong> Hear turn-by-turn floor directions straight to Room 204, Cardiology Lab, Billing, or Pharmacy.</li>
-                <li><strong>Pre-Visit Doctor Briefs:</strong> Turn regional voice symptoms into a crisp 3-bullet English summary before consultation.</li>
-                <li><strong>Live Translation &amp; Native Rx Audio:</strong> Communicate clearly in the cabin and understand every Morning/Afternoon/Night dose.</li>
+                <li><strong>{t('spotlightB1Title')}</strong> {t('spotlightB1Desc')}</li>
+                <li><strong>{t('spotlightB2Title')}</strong> {t('spotlightB2Desc')}</li>
+                <li><strong>{t('spotlightB3Title')}</strong> {t('spotlightB3Desc')}</li>
               </ul>
             </div>
 
             <div className="sv-access-code-box">
               <div>
                 <div style={{ fontSize: '11px', color: '#c9e4bf', fontWeight: 700, letterSpacing: '0.08em' }}>
-                  HOSPITAL ACCESS CODE
+                  {t('hospitalAccessCode')}
                 </div>
                 <code>SWASTHYA24</code>
               </div>
               <button type="button" className="sv-copy-btn" onClick={handleCopyCode}>
-                {copied ? 'Copied!' : 'Copy Code'}
+                {copied ? t('copied') : t('copyCode')}
               </button>
             </div>
 
@@ -48,16 +48,16 @@ export default function VoiceSpotlight() {
                   className="outlined-button outlined-button--white"
                   to={ROLE_META[activeRole]?.defaultRoute || '/dashboard/patient'}
                 >
-                  <span>Open Your Dashboard</span>
+                  <span>{t('openYourDashboard')}</span>
                   <ArrowCircleRightIcon circleFill="#fff" arrowFill="#004540" />
                 </Link>
               ) : (
                 <button
                   type="button"
                   className="outlined-button outlined-button--white"
-                  onClick={() => openAuthModal('signup', 'Create an account or log in to open SwasthyaVaani features.')}
+                  onClick={() => openAuthModal('signup', t('authSubSignup'))}
                 >
-                  <span>Sign up to Open Companion</span>
+                  <span>{t('signUpOpenCompanion')}</span>
                   <ArrowCircleRightIcon circleFill="#fff" arrowFill="#004540" />
                 </button>
               )}

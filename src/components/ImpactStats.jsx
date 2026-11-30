@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { usePatient } from '../context/PatientContext';
 import { IMPACT_STATS } from '../data/swasthyaData';
+import { IMPACT_STATS_I18N } from '../i18n/translations';
 
 function CountUpStat({ target, suffix, started }) {
   const [val, setVal] = useState(0);
@@ -29,8 +31,11 @@ function CountUpStat({ target, suffix, started }) {
 }
 
 export default function ImpactStats() {
+  const { language, t } = usePatient();
   const gridRef = useRef(null);
   const [started, setStarted] = useState(false);
+
+  const labels = IMPACT_STATS_I18N[language] || IMPACT_STATS_I18N['en-IN'];
 
   useEffect(() => {
     const el = gridRef.current;
@@ -51,26 +56,20 @@ export default function ImpactStats() {
     <section id="support-in-numbers" data-aos="fade-up" className="support-in-numbers">
       <div className="container support-in-numbers__container">
         <div className="support-in-numbers__content">
-          <h2 className="support-in-numbers__title">Measurable Hospital Impact</h2>
+          <h2 className="support-in-numbers__title">{t('impactTitle')}</h2>
           <div className="support-in-numbers__text">
-            <p>
-              Designed for high-volume Indian multi-specialty hospitals where every minute at reception and every missed
-              red-flag symptom directly impacts patient safety.
-            </p>
-            <p style={{ marginTop: '14px' }}>
-              Supports English (en-IN), Hindi (hi-IN), Telugu (te-IN), Tamil (ta-IN), Kannada (kn-IN), plus natural
-              code-switching (Hinglish, Tenglish, Kanglish).
-            </p>
+            <p>{t('impactP1')}</p>
+            <p style={{ marginTop: '14px' }}>{t('impactP2')}</p>
           </div>
         </div>
 
         <div className="sv-stats-grid" ref={gridRef}>
-          {IMPACT_STATS.map((stat) => (
+          {IMPACT_STATS.map((stat, idx) => (
             <div key={stat.label} className={`sv-stat-card sv-stat-card--${stat.cardVariant}`}>
               <span className="sv-stat-card__value">
                 <CountUpStat target={stat.value} suffix={stat.suffix} started={started} />
               </span>
-              <p className="sv-stat-card__label">{stat.label}</p>
+              <p className="sv-stat-card__label">{labels[idx] || stat.label}</p>
             </div>
           ))}
         </div>

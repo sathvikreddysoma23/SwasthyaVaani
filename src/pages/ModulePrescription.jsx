@@ -3,12 +3,14 @@ import ModuleShell from '../components/ModuleShell';
 import { usePatient } from '../context/PatientContext';
 import { LANGUAGES, LOCAL_RX_PRESETS } from '../data/swasthyaData';
 import { useVoiceEngine } from '../hooks/useVoiceEngine';
+import { RX_MEAL_I18N } from '../i18n/translations';
 
 export default function ModulePrescription() {
-  const { language, patient, activeRole } = usePatient();
+  const { language, activeRole, t } = usePatient();
   const isDoctor = activeRole === 'doctor';
   const { speak } = useVoiceEngine(language);
   const langMeta = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
+  const mealDict = RX_MEAL_I18N[language] || RX_MEAL_I18N['en-IN'];
 
   const [presetKey, setPresetKey] = useState('viral');
   const [uploadedPreview, setUploadedPreview] = useState(null);
@@ -68,7 +70,7 @@ export default function ModulePrescription() {
       const nextVal = !prev[idx];
       if (nextVal) {
         const msg = med.localizedExplanation || med.spoken?.[language] || med.spoken?.['en-IN'];
-        speak(`Voice reminder enabled. ${msg}`, language);
+        speak(msg, language);
       }
       return { ...prev, [idx]: nextVal };
     });
@@ -85,13 +87,13 @@ export default function ModulePrescription() {
     <ModuleShell
       activeModuleId="prescription"
       simulatedChips={[
-        { label: 'Explain Viral Fever Rx', text: 'Explain my fever medicines in simple words' },
-        { label: 'Explain BP & Diabetes Rx', text: 'Switch to blood pressure and diabetes prescription' },
+        { label: t('sampleViral'), text: 'Explain my fever medicines in simple words' },
+        { label: t('sampleChronic'), text: 'Switch to blood pressure and diabetes prescription' },
       ]}
       onVoiceTranscript={(text) => {
         if (/bp|sugar|diabetes|chronic/i.test(text)) {
           loadPrescription('chronic', uploadedFileName);
-          speak('Showing your BP and Diabetes prescription explanation.', language);
+          speak('BP and Diabetes prescription explanation.', language);
         } else {
           speakFullSchedule();
         }
@@ -100,16 +102,14 @@ export default function ModulePrescription() {
       <div className="sv-workspace-header">
         <div>
           <span className="sv-eyebrow">
-            {isDoctor
-              ? 'Doctor Rx Writer & Voice Generator'
-              : 'Discharge & Pharmacy Companion'}
+            {isDoctor ? t('rxEyebrowDoctor') : t('rxEyebrowPatient')}
           </span>
           <h1 className="sv-page-title">
-            {isDoctor ? 'Issue Prescription & Native Voice Schedule' : 'Voice Prescription Explainer & Dosage Reminders'}
+            {isDoctor ? t('rxTitleDoctor') : t('rxTitlePatient')}
           </h1>
         </div>
         <button type="button" className="sv-btn-primary" onClick={speakFullSchedule}>
-          🔊 {isDoctor ? `Preview Patient Audio (${langMeta.short})` : `Speak All Medicines (${langMeta.short})`}
+          🔊 {isDoctor ? t('previewPatientAudio') : t('speakAllMeds')} ({langMeta.short})
         </button>
       </div>
 
@@ -117,7 +117,7 @@ export default function ModulePrescription() {
         <div style={{ display: 'grid', gap: '20px', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', alignItems: 'center' }}>
           <div>
             <div style={{ fontSize: '12px', fontWeight: 700, color: '#4c7068', marginBottom: '10px', letterSpacing: '0.05em' }}>
-              SAMPLE PRESCRIPTIONS
+              {t('samplePrescriptions')}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
               <button
@@ -125,29 +125,29 @@ export default function ModulePrescription() {
                 className={`sv-workspace-chip ${presetKey === 'viral' ? 'active' : ''}`}
                 onClick={() => loadPrescription('viral', '')}
               >
-                Sample 1: Viral Fever Rx
+                {t('sampleViral')}
               </button>
               <button
                 type="button"
                 className={`sv-workspace-chip ${presetKey === 'chronic' ? 'active' : ''}`}
                 onClick={() => loadPrescription('chronic', '')}
               >
-                Sample 2: BP &amp; Diabetes Rx
+                {t('sampleChronic')}
               </button>
             </div>
             <p style={{ fontSize: '13.5px', color: '#4c7068', marginTop: '10px' }}>
-              Active: <strong style={{ color: '#004540' }}>{prescription.title}</strong> · Prescribed by {prescription.doctor}
+              {t('activeWord')} <strong style={{ color: '#004540' }}>{presetKey === 'chronic' ? t('sampleChronic') : t('sampleViral')}</strong> · {t('prescribedBy')} {prescription.doctor}
             </p>
           </div>
 
           <div style={{ background: '#faf8f3', padding: '14px 16px', borderRadius: '12px', border: '1.5px dashed rgba(12, 74, 62, 0.25)' }}>
             <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#004540', marginBottom: '6px' }}>
-              Upload Handwritten Prescription Photo (Optional)
+              {t('uploadRxPhoto')}
             </label>
             <input type="file" accept="image/*" onChange={handleFileUpload} style={{ fontSize: '13px', maxWidth: '100%' }} />
             {uploadedFileName && (
               <div style={{ marginTop: '8px', fontSize: '12.5px', color: '#0c4a3e', fontWeight: 700 }}>
-                Uploaded: {uploadedFileName}
+                {uploadedFileName}
               </div>
             )}
             {uploadedPreview && (
@@ -165,11 +165,13 @@ export default function ModulePrescription() {
         {prescription.medicines.map((med, idx) => {
           const spokenText = med.localizedExplanation || med.spoken?.[language] || med.spoken?.['en-IN'];
           const reminderOn = Boolean(reminders[idx]);
+          const mealText = mealDict[med.timing.meal] || med.timing.meal;
+
           return (
             <section key={med.name} className="sv-card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
                 <div>
-                  <span className="sv-eyebrow">Medicine {idx + 1} · {med.duration}</span>
+                  <span className="sv-eyebrow">{t('medicineWord')} {idx + 1} · {med.duration}</span>
                   <h2 style={{ fontSize: '19px', fontWeight: 700, color: '#004540' }}>{med.name}</h2>
                   <p style={{ fontSize: '13px', color: '#4c7068' }}>{med.purpose}</p>
                 </div>
@@ -190,8 +192,8 @@ export default function ModulePrescription() {
                   }}
                 >
                   <div style={{ fontSize: '17px' }}>☀️</div>
-                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#004540' }}>Morning</div>
-                  <div style={{ fontSize: '11px', fontWeight: 700 }}>{med.timing.morning ? '1 Tab' : '—'}</div>
+                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#004540' }}>{t('morningWord')}</div>
+                  <div style={{ fontSize: '11px', fontWeight: 700 }}>{med.timing.morning ? t('oneTab') : '—'}</div>
                 </div>
                 <div
                   style={{
@@ -204,8 +206,8 @@ export default function ModulePrescription() {
                   }}
                 >
                   <div style={{ fontSize: '17px' }}>🌤️</div>
-                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#004540' }}>Afternoon</div>
-                  <div style={{ fontSize: '11px', fontWeight: 700 }}>{med.timing.afternoon ? '1 Tab' : '—'}</div>
+                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#004540' }}>{t('afternoonWord')}</div>
+                  <div style={{ fontSize: '11px', fontWeight: 700 }}>{med.timing.afternoon ? t('oneTab') : '—'}</div>
                 </div>
                 <div
                   style={{
@@ -218,13 +220,13 @@ export default function ModulePrescription() {
                   }}
                 >
                   <div style={{ fontSize: '17px' }}>🌙</div>
-                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#004540' }}>Night</div>
-                  <div style={{ fontSize: '11px', fontWeight: 700 }}>{med.timing.night ? '1 Tab' : '—'}</div>
+                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#004540' }}>{t('nightWord')}</div>
+                  <div style={{ fontSize: '11px', fontWeight: 700 }}>{med.timing.night ? t('oneTab') : '—'}</div>
                 </div>
               </div>
 
               <div style={{ background: '#faf8f3', padding: '9px 12px', borderRadius: '8px', fontSize: '13px', fontWeight: 700, color: '#0c4a3e' }}>
-                🍽️ {med.timing.meal} · {med.frequency}
+                🍽️ {mealText}
               </div>
 
               <p style={{ fontSize: '14px', color: '#004540', lineHeight: 1.45, flex: 1 }}>
@@ -238,7 +240,7 @@ export default function ModulePrescription() {
                   style={{ padding: '7px 12px', fontSize: '12.5px' }}
                   onClick={() => speak(spokenText, language)}
                 >
-                  🔊 Listen ({langMeta.short})
+                  🔊 {t('listenBtn')} ({langMeta.short})
                 </button>
 
                 <button
@@ -259,7 +261,7 @@ export default function ModulePrescription() {
                     gap: '6px',
                   }}
                 >
-                  <span>{reminderOn ? '🔔 Reminder ON' : '🔕 Reminder OFF'}</span>
+                  <span>{reminderOn ? `🔔 ${t('reminderOn')}` : `🔕 ${t('reminderOff')}`}</span>
                 </button>
               </div>
             </section>

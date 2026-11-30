@@ -1,15 +1,10 @@
 import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ROLE_META, usePatient } from '../context/PatientContext';
-import { MODULES } from '../data/swasthyaData';
+import { LANGUAGES, MODULES } from '../data/swasthyaData';
 import { useVoiceEngine } from '../hooks/useVoiceEngine';
+import { MODULES_I18N } from '../i18n/translations';
 import SettingsMenu from './SettingsMenu';
-
-const DOCTOR_SHORT_LABELS = {
-  brief: 'Clinical Briefs',
-  translator: 'Doctor Translator',
-  prescription: 'Rx Prescriber',
-};
 
 export default function ModuleShell({
   activeModuleId,
@@ -19,6 +14,7 @@ export default function ModuleShell({
 }) {
   const {
     language,
+    setLanguage,
     patient,
     panelOpen,
     setPanelOpen,
@@ -27,15 +23,16 @@ export default function ModuleShell({
     canAccessModule,
     getAllowedModules,
     openAuthModal,
+    t,
   } = usePatient();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!currentUser) {
-      openAuthModal('signup', 'Please sign up or log in first to use SwasthyaVaani features.');
+      openAuthModal('signup', t('authSubSignup'));
       navigate('/', { replace: true });
     }
-  }, [currentUser, navigate, openAuthModal]);
+  }, [currentUser, navigate, openAuthModal, t]);
 
   const {
     isListening,
@@ -54,8 +51,23 @@ export default function ModuleShell({
   if (!currentUser) return null;
 
   const activeModule = MODULES.find((m) => m.id === activeModuleId) || MODULES[0];
+  const activeLoc = MODULES_I18N[activeModule.id]?.[language] || MODULES_I18N[activeModule.id]?.['en-IN'];
   const allowedModules = getAllowedModules();
   const isAllowed = canAccessModule(activeModuleId);
+
+  const roleUpper =
+    activeRole === 'management'
+      ? t('roleManagement').toUpperCase()
+      : activeRole === 'doctor'
+        ? t('roleDoctor').toUpperCase()
+        : t('rolePatient').toUpperCase();
+
+  const roleLabel =
+    activeRole === 'management'
+      ? t('roleManagement')
+      : activeRole === 'doctor'
+        ? t('roleDoctor')
+        : t('rolePatient');
 
   const handleMicToggle = () => {
     if (isListening) {
@@ -78,21 +90,21 @@ export default function ModuleShell({
         <aside className="sv-left-panel" aria-label="SwasthyaVaani Navigation">
           <div className="sv-left-top-actions">
             <Link to={ROLE_META[activeRole]?.defaultRoute || '/'} className="sv-back-home-btn">
-              <span aria-hidden="true">←</span> Back to Dashboard
+              <span aria-hidden="true">←</span> {t('backToDashboard')}
             </Link>
             <button
               type="button"
               className="sv-close-nav-btn"
               onClick={() => setPanelOpen(false)}
-              title="Collapse navigation sidebar for full-width view"
+              title={t('closeNav')}
             >
-              <span aria-hidden="true">✕</span> Close Navigation
+              <span aria-hidden="true">✕</span> {t('closeNav')}
             </button>
           </div>
 
           <div className="sv-session-card">
             <div style={{ fontSize: '10px', fontWeight: 700, color: '#d98617', letterSpacing: '0.07em', marginBottom: '4px' }}>
-              {ROLE_META[activeRole]?.label.toUpperCase()}
+              {roleUpper}
             </div>
             <div style={{ fontSize: '15px', fontWeight: 700, color: '#004540' }}>
               {currentUser.name}
@@ -107,30 +119,36 @@ export default function ModuleShell({
                 {currentUser.department}
               </div>
             )}
+            {activeRole === 'patient' && (
+              <div style={{ fontSize: '12px', color: '#4c7068', marginTop: '2px' }}>
+                {patient.department}
+              </div>
+            )}
           </div>
 
           <nav className="sv-module-nav-list" aria-label="Role Navigation Features">
-            {allowedModules.map((m) => (
-              <Link
-                key={m.id}
-                to={m.path}
-                className={`sv-module-nav-item ${m.id === activeModuleId ? 'active' : ''}`}
-              >
-                <span>
-                  {activeRole === 'management' && m.id === 'navigation'
-                    ? 'Hospital Map Studio'
-                    : activeRole === 'doctor' && DOCTOR_SHORT_LABELS[m.id]
-                      ? DOCTOR_SHORT_LABELS[m.id]
-                      : m.shortTitle}
-                </span>
-              </Link>
-            ))}
+            {allowedModules.map((m) => {
+              const loc = MODULES_I18N[m.id]?.[language] || MODULES_I18N[m.id]?.['en-IN'];
+              return (
+                <Link
+                  key={m.id}
+                  to={m.path}
+                  className={`sv-module-nav-item ${m.id === activeModuleId ? 'active' : ''}`}
+                >
+                  <span>
+                    {activeRole === 'management' && m.id === 'navigation'
+                      ? t('hospitalMapStudioShort')
+                      : loc?.shortTitle || m.shortTitle}
+                  </span>
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="sv-voice-desk-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
               <span style={{ fontSize: '10px', fontWeight: 700, color: '#0c4a3e', letterSpacing: '0.06em' }}>
-                24/7 VOICE DESK
+                {t('voiceDeskLabel').toUpperCase()}
               </span>
               <span style={{ fontSize: '14px', fontWeight: 700, color: '#004540' }}>1800-204-8226</span>
             </div>
@@ -146,34 +164,46 @@ export default function ModuleShell({
                 type="button"
                 className="sv-open-nav-btn"
                 onClick={() => setPanelOpen(true)}
-                title="Open left navigation"
+                title={t('openNav')}
               >
-                <span aria-hidden="true">☰</span> Open Navigation
+                <span aria-hidden="true">☰</span> {t('openNav')}
               </button>
             )}
             <div style={{ fontSize: '14px', color: '#4c7068', fontWeight: 700 }}>
               <Link to="/" style={{ color: '#0c4a3e', textDecoration: 'none' }}>
-                Home
+                {t('homeLabel')}
               </Link>{' '}
               <span style={{ opacity: 0.45 }}>/</span>{' '}
               <Link to={ROLE_META[activeRole]?.defaultRoute || '/'} style={{ color: '#0c4a3e', textDecoration: 'none' }}>
-                {ROLE_META[activeRole]?.label} Dashboard
+                {roleLabel} {t('dashboardWord')}
               </Link>{' '}
               <span style={{ opacity: 0.45 }}>/</span>{' '}
               <span style={{ color: '#004540' }}>
-                {activeModule.title}
+                {activeLoc?.title || activeModule.title}
               </span>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', fontWeight: 700 }}>
-            <span className="sv-session-pill">
-              {currentUser.name}
-            </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', fontWeight: 700, flexWrap: 'wrap' }}>
+            <div className="sv-topbar-lang" role="group" aria-label={t('preferredLanguage')}>
+              {LANGUAGES.map((l) => (
+                <button
+                  key={l.code}
+                  type="button"
+                  className={`sv-topbar-lang__btn ${language === l.code ? 'active' : ''}`}
+                  onClick={() => setLanguage(l.code)}
+                  title={l.name}
+                >
+                  {l.short}
+                </button>
+              ))}
+            </div>
+
+            <span className="sv-session-pill">{currentUser.name}</span>
 
             {isSpeaking && (
               <button type="button" onClick={stopSpeaking} className="sv-stop-audio-btn">
-                ■ Stop Audio
+                ■ {t('stopAudio')}
               </button>
             )}
 
@@ -186,18 +216,15 @@ export default function ModuleShell({
             children
           ) : (
             <section className="sv-card" style={{ maxWidth: '640px', margin: '36px auto', textAlign: 'center' }}>
-              <span className="sv-eyebrow">Role Access Boundary</span>
               <h1 className="sv-page-title" style={{ marginBottom: '10px' }}>
-                Feature Restricted for {ROLE_META[activeRole]?.label}
+                {t('restrictedHeading')} {roleLabel}
               </h1>
               <p style={{ fontSize: '15px', color: '#4c7068', lineHeight: 1.5, marginBottom: '22px' }}>
-                {activeRole === 'management'
-                  ? 'Hospital Management accounts have dedicated access to Indoor Navigation to upload and apply hospital floor maps.'
-                  : 'This feature is not part of your active role dashboard.'}
+                {activeRole === 'management' ? t('restrictedMgmtCard') : t('restrictedOtherCard')}
               </p>
               <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 <Link to={ROLE_META[activeRole]?.defaultRoute || '/'} className="sv-btn-primary">
-                  Go to Your Dashboard →
+                  {t('goToDashboard')}
                 </Link>
               </div>
             </section>
@@ -226,11 +253,11 @@ export default function ModuleShell({
                       <span />
                       <span />
                     </span>
-                    Listening ({language})...
+                    {t('listening')} ({language})...
                   </>
                 ) : (
                   <>
-                    <span aria-hidden="true">🎙</span> Tap &amp; Speak ({language})
+                    <span aria-hidden="true">🎙</span> {t('tapAndSpeak')} ({language})
                   </>
                 )}
               </button>
@@ -239,20 +266,20 @@ export default function ModuleShell({
                 type="button"
                 onClick={triggerRetryHint}
                 className="sv-dock-retry-btn"
-                title="Simulate missed audio retry prompt"
+                title={t('retryHelper')}
               >
-                Retry Helper
+                {t('retryHelper')}
               </button>
 
               {(interimTranscript || transcript || didNotCatch || error) && (
                 <div style={{ fontSize: '12.5px', maxWidth: '340px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {didNotCatch ? (
                     <span style={{ color: '#ffa737', fontWeight: 700 }}>
-                      {error || "Didn't catch that — speak again."}
+                      {error || t('didNotCatchMsg')}
                     </span>
                   ) : (
                     <span>
-                      <strong style={{ color: '#c9e4bf' }}>Heard:</strong> “{interimTranscript || transcript}”
+                      <strong style={{ color: '#c9e4bf' }}>{t('heardLabel')}</strong> “{interimTranscript || transcript}”
                     </span>
                   )}
                 </div>
@@ -262,7 +289,7 @@ export default function ModuleShell({
             {simulatedChips.length > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '11.5px', color: '#c9e4bf', fontWeight: 700, marginRight: '2px' }}>
-                  Try Voice:
+                  {t('tryVoice')}
                 </span>
                 {simulatedChips.slice(0, 3).map((chip) => (
                   <button

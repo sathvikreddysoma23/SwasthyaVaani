@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ROLE_META, usePatient } from '../context/PatientContext';
 import { LANGUAGES, SEARCH_INDEX } from '../data/swasthyaData';
+import { MODULES_I18N } from '../i18n/translations';
 import AuthModal from './AuthModal';
 import SettingsMenu from './SettingsMenu';
 
@@ -13,6 +14,7 @@ export default function Header() {
     activeRole,
     openAuthModal,
     getAllowedModules,
+    t,
   } = usePatient();
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -45,7 +47,7 @@ export default function Header() {
     setMobileOpen(false);
     if (!currentUser) {
       e?.preventDefault();
-      openAuthModal('signup', 'Please sign up or log in first to use SwasthyaVaani features.');
+      openAuthModal('signup', t('authSubSignup'));
       return;
     }
     if (to) navigate(to);
@@ -68,7 +70,7 @@ export default function Header() {
       const id = to.slice(2);
       scrollToSection(id);
     } else if (!currentUser) {
-      openAuthModal('signup', 'Please sign up or log in first to access SwasthyaVaani features.');
+      openAuthModal('signup', t('authSubSignup'));
     } else {
       navigate(to);
     }
@@ -91,7 +93,7 @@ export default function Header() {
                     </svg>
                     <span className="sv-brand__text">
                       <span className="sv-brand__name">SwasthyaVaani</span>
-                      <span className="sv-brand__tag">HOSPITAL VOICE COMPANION</span>
+                      <span className="sv-brand__tag">{t('brandTag')}</span>
                     </span>
                   </Link>
 
@@ -100,46 +102,48 @@ export default function Header() {
                       <ul className="menu">
                         <li>
                           <a href="#reach-out-section" onClick={(e) => scrollToSection('reach-out-section', e)}>
-                            Get Help
+                            {t('navGetHelp')}
                           </a>
                         </li>
 
                         <li>
                           <a href="#how-we-help" onClick={(e) => scrollToSection('how-we-help', e)}>
-                            {activeRole === 'management' && currentUser ? 'Hospital Map' : 'Voice Features'}
+                            {activeRole === 'management' && currentUser ? t('navHospitalMap') : t('navFeatures')}
                           </a>
                           <div className="sub-menu-wrapper">
                             <ul className="sub-menu">
-                              {allowedModules.map((m) => (
-                                <li key={m.id}>
-                                  <Link to={m.path} onClick={(e) => handleProtectedLinkClick(null, e)}>
-                                    {m.shortTitle}
-                                  </Link>
-                                </li>
-                              ))}
+                              {allowedModules.map((m) => {
+                                const loc = MODULES_I18N[m.id]?.[language] || MODULES_I18N[m.id]?.['en-IN'];
+                                return (
+                                  <li key={m.id}>
+                                    <Link to={m.path} onClick={(e) => handleProtectedLinkClick(null, e)}>
+                                      {loc?.shortTitle || m.shortTitle}
+                                    </Link>
+                                  </li>
+                                );
+                              })}
                             </ul>
                           </div>
                         </li>
 
                         <li>
                           <a href="#support-in-numbers" onClick={(e) => scrollToSection('support-in-numbers', e)}>
-                            Impact
+                            {t('navImpact')}
                           </a>
                         </li>
 
                         <li>
                           <a href="#voice-app" onClick={(e) => scrollToSection('voice-app', e)}>
-                            Voice App
+                            {t('navVoiceApp')}
                           </a>
                         </li>
 
                         <li>
                           <a href="#insights" onClick={(e) => scrollToSection('insights', e)}>
-                            Insights
+                            {t('navInsights')}
                           </a>
                         </li>
 
-                        {/* Log in & Sign up beside Insights — replaced by Dashboard + Settings once signed in */}
                         <li className="sv-header-auth-li">
                           {currentUser ? (
                             <div className="sv-auth-nav-actions">
@@ -148,7 +152,7 @@ export default function Header() {
                                 className="sv-nav-signup-btn"
                                 style={{ textDecoration: 'none' }}
                               >
-                                Dashboard
+                                {t('navDashboard')}
                               </Link>
                               <SettingsMenu />
                             </div>
@@ -159,14 +163,14 @@ export default function Header() {
                                 className="sv-nav-login-btn"
                                 onClick={() => openAuthModal('login')}
                               >
-                                Log in
+                                {t('navLogin')}
                               </button>
                               <button
                                 type="button"
                                 className="sv-nav-signup-btn"
                                 onClick={() => openAuthModal('signup')}
                               >
-                                Sign up
+                                {t('navSignup')}
                               </button>
                             </div>
                           )}
@@ -194,7 +198,7 @@ export default function Header() {
                   <button
                     type="button"
                     className="header_search"
-                    aria-label="Search modules and topics"
+                    aria-label="Search"
                     onClick={() => setSearchOpen(true)}
                   >
                     <svg width="24" height="24" viewBox="0 0 32 31" fill="none">
@@ -207,7 +211,7 @@ export default function Header() {
 
                   <a href="tel:18002048226" className="header__phone-info">
                     <span>
-                      <span>24/7 Voice Desk</span>
+                      <span>{t('voiceDeskLabel')}</span>
                       <span className="phone-number">1800-204-8226</span>
                     </span>
                   </a>
@@ -257,7 +261,7 @@ export default function Header() {
                     className="sv-nav-signup-btn"
                     onClick={() => setMobileOpen(false)}
                   >
-                    Go to Dashboard
+                    {t('navDashboard')}
                   </Link>
                   <SettingsMenu />
                 </>
@@ -271,7 +275,7 @@ export default function Header() {
                       openAuthModal('login');
                     }}
                   >
-                    Log in
+                    {t('navLogin')}
                   </button>
                   <button
                     type="button"
@@ -281,7 +285,7 @@ export default function Header() {
                       openAuthModal('signup');
                     }}
                   >
-                    Sign up
+                    {t('navSignup')}
                   </button>
                 </>
               )}
@@ -289,24 +293,27 @@ export default function Header() {
 
             <nav className="header-menu">
               <ul className="menu">
-                <li><a href="#reach-out-section" onClick={(e) => scrollToSection('reach-out-section', e)}>Get Help</a></li>
+                <li><a href="#reach-out-section" onClick={(e) => scrollToSection('reach-out-section', e)}>{t('navGetHelp')}</a></li>
                 <li>
                   <a href="#how-we-help" onClick={(e) => scrollToSection('how-we-help', e)}>
-                    {activeRole === 'management' && currentUser ? 'Hospital Map' : 'Voice Features'}
+                    {activeRole === 'management' && currentUser ? t('navHospitalMap') : t('navFeatures')}
                   </a>
                   <ul className="sub-menu">
-                    {allowedModules.map((m) => (
-                      <li key={m.id}>
-                        <Link to={m.path} onClick={(e) => handleProtectedLinkClick(null, e)}>
-                          {m.shortTitle}
-                        </Link>
-                      </li>
-                    ))}
+                    {allowedModules.map((m) => {
+                      const loc = MODULES_I18N[m.id]?.[language] || MODULES_I18N[m.id]?.['en-IN'];
+                      return (
+                        <li key={m.id}>
+                          <Link to={m.path} onClick={(e) => handleProtectedLinkClick(null, e)}>
+                            {loc?.shortTitle || m.shortTitle}
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </li>
-                <li><a href="#support-in-numbers" onClick={(e) => scrollToSection('support-in-numbers', e)}>Impact</a></li>
-                <li><a href="#voice-app" onClick={(e) => scrollToSection('voice-app', e)}>Voice App</a></li>
-                <li><a href="#insights" onClick={(e) => scrollToSection('insights', e)}>Insights</a></li>
+                <li><a href="#support-in-numbers" onClick={(e) => scrollToSection('support-in-numbers', e)}>{t('navImpact')}</a></li>
+                <li><a href="#voice-app" onClick={(e) => scrollToSection('voice-app', e)}>{t('navVoiceApp')}</a></li>
+                <li><a href="#insights" onClick={(e) => scrollToSection('insights', e)}>{t('navInsights')}</a></li>
               </ul>
             </nav>
           </div>
@@ -324,7 +331,7 @@ export default function Header() {
                   <div className="swp-flex--row">
                     <input
                       type="search"
-                      placeholder="Search navigation, pre-brief, translator, prescription..."
+                      placeholder={t('searchPlaceholder')}
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       aria-label="Search SwasthyaVaani"
@@ -348,7 +355,7 @@ export default function Header() {
                 </form>
 
                 <div className="close_search" onClick={() => setSearchOpen(false)} role="button" tabIndex={0}>
-                  Close
+                  {t('close')}
                 </div>
               </div>
             </div>

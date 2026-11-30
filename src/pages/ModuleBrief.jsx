@@ -53,7 +53,7 @@ function buildFallbackBrief(transcript, patient, history) {
 }
 
 export default function ModuleBrief() {
-  const { language, patient, updatePatient, activeRole } = usePatient();
+  const { language, patient, updatePatient, activeRole, currentUser, t } = usePatient();
   const isDoctor = activeRole === 'doctor';
   const { speak } = useVoiceEngine(language);
   const langMeta = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
@@ -65,7 +65,7 @@ export default function ModuleBrief() {
   const [loading, setLoading] = useState(false);
   const [brief, setBrief] = useState({
     token: patient.token,
-    patientName: patient.patientName,
+    patientName: currentUser && !isDoctor ? currentUser.name : patient.patientName,
     age: patient.age,
     department: patient.department,
     doctor: patient.doctor,
@@ -101,7 +101,7 @@ export default function ModuleBrief() {
         history: data.brief.medicalHistory,
       });
       speak(
-        `Doctor brief synced for token ${data.brief.token}. Chief complaint: ${data.brief.chiefComplaint}. Duration: ${data.brief.duration}.`,
+        `Doctor brief ready. Chief complaint: ${data.brief.chiefComplaint}. Duration: ${data.brief.duration}.`,
         'en-IN'
       );
     } catch {
@@ -113,7 +113,7 @@ export default function ModuleBrief() {
         history: fallback.medicalHistory,
       });
       speak(
-        `Doctor brief synced for token ${fallback.token}. Chief complaint: ${fallback.chiefComplaint}.`,
+        `Doctor brief ready. Chief complaint: ${fallback.chiefComplaint}.`,
         'en-IN'
       );
     } finally {
@@ -141,30 +141,28 @@ export default function ModuleBrief() {
       <div className="sv-workspace-header">
         <div>
           <span className="sv-eyebrow">
-            {isDoctor ? 'Doctor Inbox' : 'Pre-Visit Clinical Intake'}
+            {isDoctor ? t('briefEyebrowDoctor') : t('briefEyebrowPatient')}
           </span>
           <h1 className="sv-page-title">
-            {isDoctor ? 'Clinician Pre-Visit Briefs' : 'Pre-Visit Symptom Intake & Doctor Brief'}
+            {isDoctor ? t('briefTitleDoctor') : t('briefTitlePatient')}
           </h1>
           <p className="sv-page-subtitle">
-            {isDoctor
-              ? `Ready for ${patient.doctor} — structured 3-bullet summary translated from ${patient.patientName}'s regional voice intake.`
-              : 'Captures regional speech while waiting and converts it into a clean 3-bullet clinical note.'}
+            {isDoctor ? t('briefSubDoctor') : t('briefSubPatient')}
           </p>
         </div>
         <Link to="/module/translator" className="sv-btn-primary">
-          {isDoctor ? 'Start Consultation Translator →' : 'Open Two-Way Translator →'}
+          {isDoctor ? t('startConsultTranslatorBtn') : t('openTranslatorBtn')}
         </Link>
       </div>
 
       <div style={{ display: 'grid', gap: '24px', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))' }}>
         <section className="sv-card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#004540' }}>
-              Patient Voice Intake ({langMeta.name})
+              {t('patientVoiceIntake')} ({langMeta.name})
             </h2>
             <span style={{ fontSize: '12px', fontWeight: 700, background: '#f5f2ea', padding: '4px 10px', borderRadius: '999px', color: '#004540' }}>
-              Regional / Code-Switched
+              {t('regionalTag')}
             </span>
           </div>
 
@@ -183,7 +181,7 @@ export default function ModuleBrief() {
 
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#4c7068', marginBottom: '6px' }}>
-              CAPTURED PATIENT SPEECH
+              {t('capturedSpeechLabel')}
             </label>
             <textarea
               rows={3}
@@ -201,7 +199,7 @@ export default function ModuleBrief() {
 
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#4c7068', marginBottom: '6px' }}>
-              EXISTING CONDITIONS / ONGOING MEDICINES
+              {t('existingConditionsLabel')}
             </label>
             <input
               type="text"
@@ -224,10 +222,10 @@ export default function ModuleBrief() {
               disabled={loading}
               onClick={() => handleGenerateBrief(intakeText, historyText)}
             >
-              {loading ? 'Generating Brief...' : 'Generate Doctor Brief →'}
+              {loading ? t('generatingBrief') : t('generateBriefBtn')}
             </button>
             <button type="button" className="sv-btn-secondary" onClick={speakPatientConfirmation}>
-              🔊 Confirm in {langMeta.short}
+              🔊 {t('confirmVoiceBtn')} ({langMeta.short})
             </button>
           </div>
         </section>
@@ -235,20 +233,20 @@ export default function ModuleBrief() {
         <section className="sv-card" style={{ background: '#faf8f3', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
             <div>
-              <span className="sv-eyebrow">Clinical Summary (English)</span>
+              <span className="sv-eyebrow">{t('clinicalSummaryHeading')}</span>
               <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#004540' }}>
-                {brief.patientName} ({brief.age} yrs)
+                {brief.patientName} ({brief.age} {t('yearsWord')})
               </h2>
             </div>
             <span style={{ background: '#d9edd4', color: '#004540', fontWeight: 700, padding: '5px 12px', borderRadius: '999px', fontSize: '12px' }}>
-              Synced for {brief.doctor}
+              {t('syncedFor')} {brief.doctor}
             </span>
           </div>
 
           <div style={{ display: 'grid', gap: '12px' }}>
             <div style={{ background: '#fff', padding: '14px 16px', borderRadius: '12px', borderLeft: '4px solid #0c4a3e' }}>
               <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#d98617', letterSpacing: '0.06em' }}>
-                1. CHIEF COMPLAINT
+                {t('chiefComplaintLabel')}
               </div>
               <p style={{ fontSize: '16px', fontWeight: 700, color: '#004540', marginTop: '3px' }}>
                 {brief.chiefComplaint}
@@ -257,7 +255,7 @@ export default function ModuleBrief() {
 
             <div style={{ background: '#fff', padding: '14px 16px', borderRadius: '12px', borderLeft: '4px solid #ffa737' }}>
               <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#0c4a3e', letterSpacing: '0.06em' }}>
-                2. DURATION
+                {t('durationLabel')}
               </div>
               <p style={{ fontSize: '16px', fontWeight: 700, color: '#004540', marginTop: '3px' }}>
                 {brief.duration}
@@ -266,7 +264,7 @@ export default function ModuleBrief() {
 
             <div style={{ background: '#fff', padding: '14px 16px', borderRadius: '12px', borderLeft: '4px solid #0c4a3e' }}>
               <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#d98617', letterSpacing: '0.06em' }}>
-                3. MEDICAL HISTORY
+                {t('medicalHistoryLabel')}
               </div>
               <p style={{ fontSize: '15px', fontWeight: 600, color: '#004540', marginTop: '3px', lineHeight: 1.45 }}>
                 {brief.medicalHistory}
@@ -280,15 +278,15 @@ export default function ModuleBrief() {
               className="sv-btn-secondary"
               onClick={() =>
                 speak(
-                  `Brief for ${brief.doctor}. Patient ${brief.patientName}, token ${brief.token}. Chief complaint: ${brief.chiefComplaint}. Duration: ${brief.duration}. History: ${brief.medicalHistory}.`,
+                  `Brief for ${brief.doctor}. Patient ${brief.patientName}. Chief complaint: ${brief.chiefComplaint}. Duration: ${brief.duration}. History: ${brief.medicalHistory}.`,
                   'en-IN'
                 )
               }
             >
-              🔊 Read Brief Aloud (English)
+              🔊 {t('readBriefAloud')}
             </button>
             <span style={{ fontSize: '12px', color: '#4c7068' }}>
-              {brief.department} · Auto-attached to OP desk
+              {t('autoAttachedNote')}
             </span>
           </div>
         </section>

@@ -5,7 +5,7 @@ import { ArrowCircleDownIcon } from './Icons';
 import { HeroHospitalVisual } from './SwasthyaArtwork';
 
 export default function Hero() {
-  const { activeRole, currentUser, openAuthModal } = usePatient();
+  const { activeRole, currentUser, openAuthModal, t } = usePatient();
 
   const scrollToImpact = (e) => {
     e.preventDefault();
@@ -25,12 +25,12 @@ export default function Hero() {
     }
   };
 
-  const primaryCta = currentUser
-    ? {
-        label: `Open ${ROLE_META[activeRole]?.label} Dashboard`,
-        to: ROLE_META[activeRole]?.defaultRoute || '/dashboard/patient',
-      }
-    : null;
+  const roleBadgeLabel =
+    activeRole === 'management'
+      ? t('mgmtPortal')
+      : activeRole === 'doctor'
+        ? t('doctorWorkspace')
+        : t('patientPortal');
 
   return (
     <section id="top" className="home-hero">
@@ -54,25 +54,22 @@ export default function Hero() {
                   }}
                 >
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#ffa737' }} />
-                  {ROLE_META[activeRole]?.badge} · {currentUser.name}
+                  {roleBadgeLabel} · {currentUser.name}
                 </div>
               )}
 
-              <h1 className="title__heading">Your Hospital Journey, Guided in Your Own Voice</h1>
+              <h1 className="title__heading">{t('heroTitle')}</h1>
               <div className="subtitle">
-                <p>
-                  Over 89% of Indians do not speak English, yet India sees 4B+ outpatient (OPD) visits every year filled
-                  with English forms, complex wings, and rushed consultations.
-                </p>
-                <p style={{ marginTop: '14px' }}>
-                  SwasthyaVaani guides rural, elderly, and first-time patients through indoor wayfinding, pre-visit briefs,
-                  live doctor translation, and prescription clarity in Hindi, Telugu, Tamil, Kannada, Hinglish, and English.
-                </p>
+                <p>{t('heroP1')}</p>
+                <p style={{ marginTop: '14px' }}>{t('heroP2')}</p>
               </div>
               <div className="home-hero__buttons" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
                 {currentUser ? (
-                  <Link to={primaryCta.to} className="outlined-button">
-                    {primaryCta.label}
+                  <Link
+                    to={ROLE_META[activeRole]?.defaultRoute || '/dashboard/patient'}
+                    className="outlined-button"
+                  >
+                    {t('openYourDashboard')}
                     <ArrowCircleDownIcon />
                   </Link>
                 ) : (
@@ -80,15 +77,13 @@ export default function Hero() {
                     <button
                       type="button"
                       className="outlined-button"
-                      onClick={() =>
-                        openAuthModal('signup', 'Please sign up or log in first to unlock SwasthyaVaani features.')
-                      }
+                      onClick={() => openAuthModal('signup', t('authSubSignup'))}
                     >
-                      Sign up to Start
+                      {t('heroSignupBtn')}
                       <ArrowCircleDownIcon />
                     </button>
                     <a href="#how-we-help" onClick={scrollToFeatures} className="outlined-button">
-                      Explore Product Overview
+                      {t('heroExploreBtn')}
                       <ArrowCircleDownIcon />
                     </a>
                   </>
@@ -108,17 +103,17 @@ export default function Hero() {
               <div className="home-hero__card">
                 <h3 className="home-hero__card__heading">
                   {currentUser && activeRole === 'doctor'
-                    ? 'Doctor OPD Console'
+                    ? t('heroCardHelpDocTitle')
                     : currentUser && activeRole === 'management'
-                      ? 'Apply Hospital Floor Map'
-                      : 'Need Help at a Hospital?'}
+                      ? t('heroCardHelpMgmtTitle')
+                      : t('heroCardHelpTitle')}
                 </h3>
                 <div className="home-hero__card__paragraph">
                   {currentUser && activeRole === 'doctor'
-                    ? 'Review structured 3-bullet English briefs, translate live consults, and send native voice Rx instructions.'
+                    ? t('heroCardHelpDocDesc')
                     : currentUser && activeRole === 'management'
-                      ? 'Hospital Management has dedicated access to Indoor Navigation to upload floor layouts and configure wing directions.'
-                      : 'Spoken indoor hospital wayfinding, pre-visit symptom briefs, doctor translation, and native prescription explanations.'}
+                      ? t('heroCardHelpMgmtDesc')
+                      : t('heroCardHelpDesc')}
                 </div>
                 {currentUser ? (
                   <Link
@@ -126,10 +121,10 @@ export default function Hero() {
                     className="home-hero__card__button"
                   >
                     {activeRole === 'management'
-                      ? 'Open Navigation Map Studio'
+                      ? t('heroCardOpenMgmt')
                       : activeRole === 'doctor'
-                        ? 'Open Doctor Dashboard'
-                        : 'Open Patient Dashboard'}
+                        ? t('heroCardOpenDoctor')
+                        : t('heroCardOpenPatient')}
                     <ArrowCircleDownIcon />
                   </Link>
                 ) : (
@@ -137,24 +132,19 @@ export default function Hero() {
                     type="button"
                     className="home-hero__card__button"
                     style={{ background: 'transparent', border: 0, textAlign: 'left', padding: 0 }}
-                    onClick={() =>
-                      openAuthModal('signup', 'Sign up as Patient, Doctor, or Hospital Management to get started.')
-                    }
+                    onClick={() => openAuthModal('signup', t('authSubSignup'))}
                   >
-                    Sign up to Get Started
+                    {t('heroCardSignupBtn')}
                     <ArrowCircleDownIcon />
                   </button>
                 )}
               </div>
 
               <div className="home-hero__card">
-                <h3 className="home-hero__card__heading">Deploy in Your Hospital?</h3>
-                <div className="home-hero__card__paragraph">
-                  Cut front-desk bottlenecks by 40%, detect 100% of red-flag emergencies early, and equip doctors with
-                  instant English briefs.
-                </div>
+                <h3 className="home-hero__card__heading">{t('heroCardDeployTitle')}</h3>
+                <div className="home-hero__card__paragraph">{t('heroCardDeployDesc')}</div>
                 <a href="#support-in-numbers" onClick={scrollToImpact} className="home-hero__card__button">
-                  View Impact &amp; Pilot Data
+                  {t('heroCardDeployBtn')}
                   <ArrowCircleDownIcon />
                 </a>
               </div>

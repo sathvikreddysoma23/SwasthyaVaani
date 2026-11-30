@@ -2,25 +2,8 @@ import React, { useEffect } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import SettingsMenu from '../components/SettingsMenu';
 import { ROLE_META, usePatient } from '../context/PatientContext';
-import { MODULES } from '../data/swasthyaData';
-
-const DOCTOR_CARD_OVERRIDES = {
-  brief: {
-    title: 'Pre-Visit Symptom Intake & Doctor Brief',
-    summary: 'Read structured 3-bullet English clinical briefs (Complaint, Duration, History) synced to the visit.',
-    cta: 'Open Clinical Briefs',
-  },
-  translator: {
-    title: 'Real-Time Two-Way Clinical Translator',
-    summary: 'Speak advice in English and deliver instant native-language spoken instructions to the patient.',
-    cta: 'Open Live Translator',
-  },
-  prescription: {
-    title: 'Issue Prescription & Native Voice Rx',
-    summary: 'Select and assign treatment schedules that explain Morning, Afternoon & Night doses in native audio.',
-    cta: 'Open Rx Prescriber',
-  },
-};
+import { LANGUAGES, MODULES } from '../data/swasthyaData';
+import { MODULES_I18N } from '../i18n/translations';
 
 export default function RoleDashboard({ expectedRole }) {
   const {
@@ -30,15 +13,18 @@ export default function RoleDashboard({ expectedRole }) {
     getAllowedModules,
     openAuthModal,
     hospitalMapConfig,
+    language,
+    setLanguage,
+    t,
   } = usePatient();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!currentUser) {
-      openAuthModal('signup', 'Please sign up or log in first to access your dashboard.');
+      openAuthModal('signup', t('authSubSignup'));
       navigate('/', { replace: true });
     }
-  }, [currentUser, navigate, openAuthModal]);
+  }, [currentUser, navigate, openAuthModal, t]);
 
   if (!currentUser) return null;
 
@@ -51,7 +37,19 @@ export default function RoleDashboard({ expectedRole }) {
   }
 
   const effectiveRole = currentUser.role;
-  const roleMeta = ROLE_META[effectiveRole] || ROLE_META.patient;
+  const roleBadge =
+    effectiveRole === 'management'
+      ? t('mgmtPortal')
+      : effectiveRole === 'doctor'
+        ? t('doctorWorkspace')
+        : t('patientPortal');
+  const roleLabel =
+    effectiveRole === 'management'
+      ? t('roleManagement')
+      : effectiveRole === 'doctor'
+        ? t('roleDoctor')
+        : t('rolePatient');
+
   const allowedModules =
     effectiveRole === 'management'
       ? MODULES.filter((m) => m.id === 'navigation')
@@ -65,7 +63,7 @@ export default function RoleDashboard({ expectedRole }) {
         <div className="container">
           <div className="sv-dash-header__inner">
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-              <Link to="/" className="sv-brand" aria-label="SwasthyaVaani Landing Page">
+              <Link to="/" className="sv-brand" aria-label="SwasthyaVaani">
                 <svg className="sv-brand__mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                   <rect width="64" height="64" rx="16" fill="#004540" />
                   <path d="M18 32c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="#c9e4bf" strokeWidth="3.5" strokeLinecap="round" />
@@ -74,14 +72,28 @@ export default function RoleDashboard({ expectedRole }) {
                 </svg>
                 <span className="sv-brand__text">
                   <span className="sv-brand__name">SwasthyaVaani</span>
-                  <span className="sv-brand__tag">{roleMeta.badge}</span>
+                  <span className="sv-brand__tag">{roleBadge}</span>
                 </span>
               </Link>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <div className="sv-lang-switcher" role="group" aria-label={t('preferredLanguage')}>
+                {LANGUAGES.map((l) => (
+                  <button
+                    key={l.code}
+                    type="button"
+                    className={`sv-lang-btn ${language === l.code ? 'active' : ''}`}
+                    onClick={() => setLanguage(l.code)}
+                    title={l.name}
+                  >
+                    {l.short}
+                  </button>
+                ))}
+              </div>
+
               <span className="sv-session-pill" style={{ fontWeight: 700 }}>
-                {roleMeta.label}: {currentUser.name}
+                {roleLabel}: {currentUser.name}
               </span>
 
               <SettingsMenu />
@@ -94,50 +106,51 @@ export default function RoleDashboard({ expectedRole }) {
         <div className="container">
           <div className="sv-dash-intro">
             <div>
-              <span className="sv-eyebrow">{roleMeta.badge}</span>
+              <span className="sv-eyebrow">{roleBadge}</span>
               <h1 className="sv-dash-title">
                 {effectiveRole === 'management'
-                  ? 'Hospital Navigation & Floor Map Studio'
-                  : `Welcome, ${currentUser.name}`}
+                  ? t('navTitleMgmt')
+                  : `${t('welcome')}, ${currentUser.name}`}
               </h1>
               <p className="sv-dash-subtitle">
                 {effectiveRole === 'management'
-                  ? `Campus: ${hospitalMapConfig.hospitalName} · Manage indoor floor maps, wing landmarks, and spoken hospital routes.`
+                  ? `${hospitalMapConfig.hospitalName} · ${t('dashSubMgmt')}`
                   : effectiveRole === 'doctor'
-                    ? `Department: ${currentUser.department || patient.department} · Choose a clinical tool below.`
-                    : 'Choose a voice feature below.'}
+                    ? `${t('labelDepartment')}: ${currentUser.department || patient.department} · ${t('dashSubDoctor')}`
+                    : t('dashSubPatient')}
               </p>
             </div>
-
-            <Link to="/" className="sv-btn-secondary">
-              ← Back to Landing Page
-            </Link>
           </div>
 
           <div className="sv-modules-grid">
             {allowedModules.map((mod) => {
-              const docOverride = effectiveRole === 'doctor' ? DOCTOR_CARD_OVERRIDES[mod.id] : null;
-              const mgmtOverride =
-                effectiveRole === 'management' && mod.id === 'navigation'
-                  ? {
-                      title: 'Hospital Indoor Navigation & Map Manager',
-                      summary:
-                        'Upload your hospital floor plan image/SVG, configure room & wing directions, and apply updates live for patient kiosks.',
-                      cta: 'Open & Apply Hospital Map',
-                    }
-                  : null;
+              const loc = MODULES_I18N[mod.id]?.[language] || MODULES_I18N[mod.id]?.['en-IN'];
+              const cardTitle =
+                effectiveRole === 'management' && loc?.mgmtTitle
+                  ? loc.mgmtTitle
+                  : effectiveRole === 'doctor' && loc?.docTitle
+                    ? loc.docTitle
+                    : loc?.title || mod.title;
+              const cardSummary =
+                effectiveRole === 'management' && loc?.mgmtSummary
+                  ? loc.mgmtSummary
+                  : effectiveRole === 'doctor' && loc?.docSummary
+                    ? loc.docSummary
+                    : loc?.summary || mod.summary;
+              const cardCta =
+                effectiveRole === 'management' && loc?.mgmtCta
+                  ? loc.mgmtCta
+                  : effectiveRole === 'doctor' && loc?.docCta
+                    ? loc.docCta
+                    : loc?.cta || mod.cta;
 
               return (
                 <Link key={mod.id} to={mod.path} className="sv-module-card">
                   <div className="sv-module-card__overlay" />
-                  <h2 className="sv-module-card__title">
-                    {mgmtOverride?.title || docOverride?.title || mod.title}
-                  </h2>
-                  <p className="sv-module-card__desc">
-                    {mgmtOverride?.summary || docOverride?.summary || mod.summary}
-                  </p>
+                  <h2 className="sv-module-card__title">{cardTitle}</h2>
+                  <p className="sv-module-card__desc">{cardSummary}</p>
                   <span className="sv-module-card__button">
-                    {mgmtOverride?.cta || docOverride?.cta || mod.cta}
+                    {cardCta}
                     <span aria-hidden="true">→</span>
                   </span>
                 </Link>

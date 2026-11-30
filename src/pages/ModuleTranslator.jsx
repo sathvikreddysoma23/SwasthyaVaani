@@ -91,7 +91,7 @@ function translateTextQuick(text, direction, targetLang) {
 }
 
 export default function ModuleTranslator() {
-  const { language, patient } = usePatient();
+  const { language, patient, t } = usePatient();
   const langMeta = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
   const patientVoice = useVoiceEngine(language);
   const doctorVoice = useVoiceEngine('en-IN');
@@ -173,11 +173,11 @@ export default function ModuleTranslator() {
     >
       <div className="sv-workspace-header">
         <div>
-          <span className="sv-eyebrow">In-Cabin Bridge · {patient.doctor}</span>
-          <h1 className="sv-page-title">Real-Time Two-Way Clinical Translator</h1>
+          <span className="sv-eyebrow">{t('translatorEyebrow')} · {patient.doctor}</span>
+          <h1 className="sv-page-title">{t('translatorTitle')}</h1>
         </div>
         <Link to="/module/prescription" className="sv-btn-primary">
-          Explain Prescription →
+          {t('explainRxBtn')}
         </Link>
       </div>
 
@@ -185,7 +185,7 @@ export default function ModuleTranslator() {
         <section className="sv-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
             <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#004540' }}>
-              Patient Side ({langMeta.name})
+              {t('patientSide')} ({langMeta.name})
             </h2>
             <button
               type="button"
@@ -196,7 +196,7 @@ export default function ModuleTranslator() {
                   : patientVoice.startListening(language, (finalText) => appendTurn('patient', finalText))
               }
             >
-              {patientVoice.isListening ? 'Listening... Stop' : `🎙 Patient (${langMeta.short})`}
+              {patientVoice.isListening ? t('stopListeningMic') : `🎙 ${t('patientMic')} (${langMeta.short})`}
             </button>
           </div>
 
@@ -225,7 +225,7 @@ export default function ModuleTranslator() {
               type="text"
               value={patientDraft}
               onChange={(e) => setPatientDraft(e.target.value)}
-              placeholder={`Speak or type in ${langMeta.name}...`}
+              placeholder={`${t('placeholderPatient')} ${langMeta.name}...`}
               style={{ flex: 1, padding: '10px 12px', borderRadius: '10px', border: '1.5px solid rgba(12, 74, 62, 0.16)', fontSize: '14px' }}
             />
             <button type="submit" className="sv-btn-secondary">
@@ -237,7 +237,7 @@ export default function ModuleTranslator() {
         <section className="sv-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
             <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#004540' }}>
-              Doctor Side (English)
+              {t('doctorSide')}
             </h2>
             <button
               type="button"
@@ -249,7 +249,7 @@ export default function ModuleTranslator() {
                   : doctorVoice.startListening('en-IN', (finalText) => appendTurn('doctor', finalText))
               }
             >
-              {doctorVoice.isListening ? 'Listening... Stop' : '🎙 Doctor (EN)'}
+              {doctorVoice.isListening ? t('stopListeningMic') : `🎙 ${t('doctorMic')}`}
             </button>
           </div>
 
@@ -278,7 +278,7 @@ export default function ModuleTranslator() {
               type="text"
               value={doctorDraft}
               onChange={(e) => setDoctorDraft(e.target.value)}
-              placeholder="Speak or type doctor advice in English..."
+              placeholder={t('placeholderDoctor')}
               style={{ flex: 1, padding: '10px 12px', borderRadius: '10px', border: '1.5px solid rgba(12, 74, 62, 0.16)', fontSize: '14px' }}
             />
             <button type="submit" className="sv-btn-secondary">
@@ -291,7 +291,7 @@ export default function ModuleTranslator() {
       <section className="sv-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
           <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#004540' }}>
-            Live Bilingual Consultation Feed ({messages.length} turns)
+            {t('feedTitle')} ({messages.length} {t('turnsWord')})
           </h3>
           <button
             type="button"
@@ -299,7 +299,7 @@ export default function ModuleTranslator() {
             style={{ padding: '6px 12px', fontSize: '13px' }}
             onClick={() => setMessages((prev) => prev.slice(0, 2))}
           >
-            Reset Feed
+            {t('resetFeed')}
           </button>
         </div>
 
@@ -322,7 +322,7 @@ export default function ModuleTranslator() {
               >
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#4c7068', marginBottom: '4px' }}>
-                    {isPatient ? `PATIENT (${patient.patientName})` : `DOCTOR (${patient.doctor})`} · {msg.timestamp}
+                    {isPatient ? t('rolePatient').toUpperCase() : t('roleDoctor').toUpperCase()} · {msg.timestamp}
                   </div>
                   <p style={{ fontSize: '13.5px', color: '#4c7068', marginBottom: '5px' }}>
                     {msg.originalText}
@@ -337,7 +337,7 @@ export default function ModuleTranslator() {
                   style={{ flexShrink: 0, padding: '6px 12px', fontSize: '12.5px' }}
                   onClick={() => doctorVoice.speak(msg.translatedText, msg.translatedLang)}
                 >
-                  🔊 Replay
+                  🔊 {t('replayBtn')}
                 </button>
               </div>
             );

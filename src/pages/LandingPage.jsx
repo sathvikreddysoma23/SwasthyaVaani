@@ -8,8 +8,11 @@ import VoiceSpotlight from '../components/VoiceSpotlight';
 import RameshStory from '../components/RameshStory';
 import InsightsGrid from '../components/InsightsGrid';
 import Footer from '../components/Footer';
+import { usePatient } from '../context/PatientContext';
 
 export default function LandingPage() {
+  const { t } = usePatient();
+
   return (
     <div className="page">
       <AnnouncementStrip />
@@ -27,13 +30,12 @@ export default function LandingPage() {
           <div className="container">
             <div className="reach-out__inner">
               <div className="reach-out__heading">
-                <p>Need voice assistance inside the hospital right now?</p>
+                <p>{t('reachOutLine1')}</p>
                 <p>
-                  Call the 24/7 Voice Desk on <span>1800-204-8226</span> or tap any module above to speak in your own
-                  language.
+                  {t('reachOutLine2Before')} <span>1800-204-8226</span> {t('reachOutLine2After')}
                 </p>
                 <p style={{ marginTop: '12px', fontSize: '20px', fontWeight: 700 }}>
-                  Email Support:{' '}
+                  {t('emailSupportLabel')}{' '}
                   <a
                     href="mailto:support@swasthyavoiceai.gmail.com"
                     style={{ color: '#004540', textDecoration: 'underline' }}

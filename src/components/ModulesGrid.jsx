@@ -2,29 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ROLE_META, usePatient } from '../context/PatientContext';
 import { MODULES } from '../data/swasthyaData';
+import { MODULES_I18N } from '../i18n/translations';
 import { ArrowCircleDownIcon } from './Icons';
 import { WhoWeHelpVisual } from './SwasthyaArtwork';
 
-const DOCTOR_CARD_OVERRIDES = {
-  brief: {
-    title: 'Pre-Visit Clinical Patient Briefs',
-    summary: 'Read crisp 3-bullet English intake summaries (Complaint, Duration, History) synced to each visit.',
-    cta: 'Review Briefs',
-  },
-  translator: {
-    title: 'Doctor ↔ Patient Live Translator',
-    summary: 'Speak clinical instructions in English and deliver instant native-language voice replies to patients.',
-    cta: 'Open Translator',
-  },
-  prescription: {
-    title: 'Prescribe & Send Voice Rx Guide',
-    summary: 'Issue structured prescriptions that automatically generate native-language Morning/Afternoon/Night audio.',
-    cta: 'Open Rx Console',
-  },
-};
-
 export default function ModulesGrid() {
-  const { activeRole, currentUser, canAccessModule, openAuthModal } = usePatient();
+  const { activeRole, currentUser, canAccessModule, openAuthModal, language, t } = usePatient();
 
   const scrollToModules = (e) => {
     e.preventDefault();
@@ -49,24 +32,17 @@ export default function ModulesGrid() {
             </div>
 
             <div className="text_block">
-              <h2 className="title__heading">Built for Patients, Doctors &amp; Hospital Teams</h2>
+              <h2 className="title__heading">{t('whoHeading')}</h2>
               <div className="subtitle">
-                <p>
-                  Three tailored portals — voice guidance for Patients, clinical workflows for Doctors, and dedicated map
-                  management for Hospital Teams.
-                </p>
+                <p>{t('whoSub1')}</p>
               </div>
               <div className="subtitle_second">
-                <p>
-                  Whether you are a <strong>Patient</strong> needing indoor wayfinding and native medicine instructions, a{' '}
-                  <strong>Doctor</strong> reviewing pre-visit briefs and translating consults, or{' '}
-                  <strong>Hospital Management</strong> applying custom wing floor maps, sign up to enter your role workspace.
-                </p>
+                <p>{t('whoSub2')}</p>
               </div>
 
               <div className="text_right_image_left__buttons">
                 <a href="#how-we-help" onClick={scrollToModules} className="outlined-button">
-                  Preview Product Features
+                  {t('whoBtnPreview')}
                   <ArrowCircleDownIcon />
                 </a>
                 {currentUser ? (
@@ -74,16 +50,16 @@ export default function ModulesGrid() {
                     to={ROLE_META[activeRole]?.defaultRoute || '/dashboard/patient'}
                     className="outlined-button"
                   >
-                    Open {ROLE_META[activeRole]?.label} Dashboard
+                    {t('openYourDashboard')}
                     <ArrowCircleDownIcon />
                   </Link>
                 ) : (
                   <button
                     type="button"
                     className="outlined-button"
-                    onClick={() => openAuthModal('signup', 'Create your Patient, Doctor, or Hospital Management account to start.')}
+                    onClick={() => openAuthModal('signup', t('authSubSignup'))}
                   >
-                    Sign up to Get Started
+                    {t('whoBtnSignup')}
                     <ArrowCircleDownIcon />
                   </button>
                 )}
@@ -101,27 +77,28 @@ export default function ModulesGrid() {
                 <p>
                   <b>
                     {currentUser && activeRole === 'management'
-                      ? 'Hospital Management · Map Access'
+                      ? t('featuresHeadingMgmt')
                       : currentUser && activeRole === 'doctor'
-                        ? 'Doctor Clinical Tools'
-                        : 'Core Voice Features'}
+                        ? t('featuresHeadingDoctor')
+                        : t('featuresHeadingPatient')}
                   </b>
                 </p>
               </div>
               <div className="how__paragraph">
                 {!currentUser
-                  ? 'Explore what SwasthyaVaani offers across Patient, Doctor, and Hospital Management roles. Sign up or log in to unlock interactive access.'
+                  ? t('featuresDescGuest')
                   : activeRole === 'management'
-                    ? 'Hospital Management accounts have exclusive access to Indoor Navigation so you can upload and apply your campus floor map.'
+                    ? t('featuresDescMgmt')
                     : activeRole === 'doctor'
-                      ? 'Clinical tools tailored for doctors: English briefs, live translation, and Rx delivery.'
-                      : 'End-to-end multilingual support inside the hospital — click any feature card below to open it.'}
+                      ? t('featuresDescDoctor')
+                      : t('featuresDescPatient')}
               </div>
             </div>
 
             <div className="sv-modules-grid">
               {MODULES.map((mod) => {
-                // When NOT signed in, display all features as showcase cards that prompt Sign up / Log in when clicked
+                const loc = MODULES_I18N[mod.id]?.[language] || MODULES_I18N[mod.id]?.['en-IN'];
+
                 if (!currentUser) {
                   return (
                     <button
@@ -129,15 +106,13 @@ export default function ModulesGrid() {
                       type="button"
                       className="sv-module-card"
                       style={{ textAlign: 'left', border: 0 }}
-                      onClick={() =>
-                        openAuthModal('signup', `Please sign up or log in first to open "${mod.title}".`)
-                      }
+                      onClick={() => openAuthModal('signup', t('authSubSignup'))}
                     >
                       <div className="sv-module-card__overlay" />
-                      <h3 className="sv-module-card__title">{mod.title}</h3>
-                      <p className="sv-module-card__desc">{mod.summary}</p>
+                      <h3 className="sv-module-card__title">{loc?.title || mod.title}</h3>
+                      <p className="sv-module-card__desc">{loc?.summary || mod.summary}</p>
                       <span className="sv-module-card__button">
-                        Sign up to Use
+                        {t('signUpToUse')}
                         <span aria-hidden="true">→</span>
                       </span>
                     </button>
@@ -145,16 +120,6 @@ export default function ModulesGrid() {
                 }
 
                 const allowed = canAccessModule(mod.id);
-                const docOverride = activeRole === 'doctor' ? DOCTOR_CARD_OVERRIDES[mod.id] : null;
-                const mgmtTitle =
-                  activeRole === 'management' && mod.id === 'navigation'
-                    ? 'Indoor Navigation & Hospital Map Studio'
-                    : null;
-                const mgmtDesc =
-                  activeRole === 'management' && mod.id === 'navigation'
-                    ? 'Upload your hospital floor layout, edit wing directions & walk times, and apply the live map for patients.'
-                    : null;
-
                 if (!allowed) {
                   return (
                     <div
@@ -162,30 +127,41 @@ export default function ModulesGrid() {
                       className="sv-module-card sv-module-card--locked"
                       aria-disabled="true"
                     >
-                      <h3 className="sv-module-card__title">{mod.title}</h3>
+                      <h3 className="sv-module-card__title">{loc?.title || mod.title}</h3>
                       <p className="sv-module-card__desc">
-                        {activeRole === 'management'
-                          ? 'Restricted: Hospital Management accounts only access Indoor Navigation (Map Studio).'
-                          : 'Not included in your active role view.'}
+                        {activeRole === 'management' ? t('restrictedMgmtCard') : t('restrictedOtherCard')}
                       </p>
-                      <span className="sv-module-card__button">
-                        Role Restricted
-                      </span>
+                      <span className="sv-module-card__button">{t('roleRestricted')}</span>
                     </div>
                   );
                 }
 
+                const cardTitle =
+                  activeRole === 'management' && loc?.mgmtTitle
+                    ? loc.mgmtTitle
+                    : activeRole === 'doctor' && loc?.docTitle
+                      ? loc.docTitle
+                      : loc?.title || mod.title;
+                const cardSummary =
+                  activeRole === 'management' && loc?.mgmtSummary
+                    ? loc.mgmtSummary
+                    : activeRole === 'doctor' && loc?.docSummary
+                      ? loc.docSummary
+                      : loc?.summary || mod.summary;
+                const cardCta =
+                  activeRole === 'management' && loc?.mgmtCta
+                    ? loc.mgmtCta
+                    : activeRole === 'doctor' && loc?.docCta
+                      ? loc.docCta
+                      : loc?.cta || mod.cta;
+
                 return (
                   <Link key={mod.id} to={mod.path} className="sv-module-card">
                     <div className="sv-module-card__overlay" />
-                    <h3 className="sv-module-card__title">
-                      {mgmtTitle || docOverride?.title || mod.title}
-                    </h3>
-                    <p className="sv-module-card__desc">
-                      {mgmtDesc || docOverride?.summary || mod.summary}
-                    </p>
+                    <h3 className="sv-module-card__title">{cardTitle}</h3>
+                    <p className="sv-module-card__desc">{cardSummary}</p>
                     <span className="sv-module-card__button">
-                      {activeRole === 'management' ? 'Apply Hospital Map' : docOverride?.cta || mod.cta}
+                      {cardCta}
                       <span aria-hidden="true">→</span>
                     </span>
                   </Link>

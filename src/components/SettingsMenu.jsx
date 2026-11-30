@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ROLE_META, usePatient } from '../context/PatientContext';
+import { usePatient } from '../context/PatientContext';
 import { LANGUAGES } from '../data/swasthyaData';
 
 export default function SettingsMenu() {
@@ -11,6 +11,7 @@ export default function SettingsMenu() {
     setLanguage,
     updateUserProfile,
     logoutUser,
+    t,
   } = usePatient();
   const navigate = useNavigate();
 
@@ -45,7 +46,12 @@ export default function SettingsMenu() {
 
   if (!currentUser) return null;
 
-  const roleMeta = ROLE_META[activeRole] || ROLE_META.patient;
+  const roleLabel =
+    activeRole === 'management'
+      ? t('roleManagement')
+      : activeRole === 'doctor'
+        ? t('roleDoctor')
+        : t('rolePatient');
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -77,13 +83,13 @@ export default function SettingsMenu() {
         aria-haspopup="dialog"
       >
         <span aria-hidden="true">⚙</span>
-        <span>Settings</span>
+        <span>{t('settingsTitle')}</span>
       </button>
 
       {open && (
-        <div className="sv-settings-dropdown" role="dialog" aria-label="Account Settings">
+        <div className="sv-settings-dropdown" role="dialog" aria-label={t('settingsTitle')}>
           <div className="sv-settings-header">
-            <span className="sv-settings-role">{roleMeta.label}</span>
+            <span className="sv-settings-role">{roleLabel}</span>
             <div style={{ fontSize: '16px', fontWeight: 700, color: '#004540', marginTop: '2px' }}>
               {currentUser.name}
             </div>
@@ -92,20 +98,20 @@ export default function SettingsMenu() {
 
           <form onSubmit={handleSave} style={{ display: 'grid', gap: '10px', marginBottom: '14px' }}>
             <div>
-              <label className="sv-form-label">Change Name</label>
+              <label className="sv-form-label">{t('changeName')}</label>
               <input
                 type="text"
                 required
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
                 className="sv-form-input"
-                placeholder="Enter display name"
+                placeholder={t('changeName')}
               />
             </div>
 
             {activeRole === 'doctor' && (
               <div>
-                <label className="sv-form-label">Department</label>
+                <label className="sv-form-label">{t('labelDepartment')}</label>
                 <select
                   value={extraInput}
                   onChange={(e) => setExtraInput(e.target.value)}
@@ -121,24 +127,23 @@ export default function SettingsMenu() {
 
             {activeRole === 'management' && (
               <div>
-                <label className="sv-form-label">Hospital / Facility Name</label>
+                <label className="sv-form-label">{t('labelHospitalName')}</label>
                 <input
                   type="text"
                   value={extraInput}
                   onChange={(e) => setExtraInput(e.target.value)}
                   className="sv-form-input"
-                  placeholder="Hospital name"
                 />
               </div>
             )}
 
             <button type="submit" className="sv-btn-primary" style={{ justifyContent: 'center', padding: '9px 14px', fontSize: '13.5px' }}>
-              {savedFeedback ? '✓ Saved Changes' : 'Save Name & Profile'}
+              {savedFeedback ? `✓ ${t('savedChanges')}` : t('saveProfile')}
             </button>
           </form>
 
           <div style={{ marginBottom: '14px' }}>
-            <div className="sv-form-label">Preferred Language</div>
+            <div className="sv-form-label">{t('preferredLanguage')}</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px' }}>
               {LANGUAGES.map((l) => (
                 <button
@@ -157,7 +162,7 @@ export default function SettingsMenu() {
 
           <div style={{ paddingTop: '12px', borderTop: '1px solid rgba(12, 74, 62, 0.14)' }}>
             <button type="button" className="sv-settings-logout" onClick={handleLogout}>
-              Log out
+              {t('logout')}
             </button>
           </div>
         </div>

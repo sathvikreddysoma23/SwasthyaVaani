@@ -5,7 +5,7 @@ import { useVoiceEngine } from '../hooks/useVoiceEngine';
 import { RameshStoryVisual } from './SwasthyaArtwork';
 
 export default function RameshStory() {
-  const { language } = usePatient();
+  const { language, t } = usePatient();
   const { isSpeaking, speak, stopSpeaking } = useVoiceEngine(language);
 
   const activeLang = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
@@ -24,7 +24,7 @@ export default function RameshStory() {
       <div className="container">
         <div className="who-we-helped__inner">
           <div className="who-we-helped__row-top" style={{ marginBottom: '42px' }}>
-            <h2 className="title__heading m0">Ramesh’s Story</h2>
+            <h2 className="title__heading m0">{t('storyTitle')}</h2>
           </div>
 
           <div className="who-we-helped__row-bottom">
@@ -36,11 +36,11 @@ export default function RameshStory() {
               >
                 {isSpeaking ? (
                   <>
-                    <span>■</span> Stop Voice Story
+                    <span>■</span> {t('storyStop')}
                   </>
                 ) : (
                   <>
-                    <span>▶</span> Listen to Ramesh ({activeLang.short})
+                    <span>▶</span> {t('storyListen')} ({activeLang.short})
                   </>
                 )}
               </button>
@@ -51,14 +51,9 @@ export default function RameshStory() {
             </div>
 
             <div className="who-we-helped-video__text">
-              <h3 className="who-we-helped-video__text__heading">
-                “I walked into a 600-bed hospital alone, spoke Hindi, and saw Dr. Ananya Rao in 12 minutes.”
-              </h3>
+              <h3 className="who-we-helped-video__text__heading">{t('storyQuote')}</h3>
               <div className="who-we-helped-video__text__paragraph">
                 <p>{narration}</p>
-                <p style={{ marginTop: '14px', fontWeight: 700, color: '#0c4a3e' }}>
-                  Session Demo: Ramesh Kumar, Age 54 • Token OP-204 • General Medicine (Room 204)
-                </p>
               </div>
             </div>
           </div>

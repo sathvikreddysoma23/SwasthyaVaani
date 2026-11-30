@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { MODULES } from '../data/swasthyaData';
+import { createTranslator } from '../i18n/translations';
 
 const STORAGE_KEY = 'swasthyavaani_patient_state_v1';
 const AUTH_USERS_KEY = 'swasthyavaani_users_v1';
@@ -59,9 +60,9 @@ export function PatientProvider({ children }) {
   const [language, setLanguage] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved).language || 'hi-IN' : 'hi-IN';
+      return saved ? JSON.parse(saved).language || 'en-IN' : 'en-IN';
     } catch {
-      return 'hi-IN';
+      return 'en-IN';
     }
   });
 
@@ -106,6 +107,9 @@ export function PatientProvider({ children }) {
   const [panelOpen, setPanelOpen] = useState(true);
 
   useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language || 'en-IN';
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ language, patient }));
     } catch {
@@ -293,11 +297,14 @@ export function PatientProvider({ children }) {
     setHospitalMapConfig(DEFAULT_MAP_CONFIG);
   };
 
+  const t = createTranslator(language);
+
   return (
     <PatientContext.Provider
       value={{
         language,
         setLanguage,
+        t,
         patient,
         updatePatient,
         resetToDefaultPatient,
