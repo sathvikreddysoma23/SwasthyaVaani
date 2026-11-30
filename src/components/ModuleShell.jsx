@@ -11,6 +11,7 @@ export default function ModuleShell({
   activeModuleId,
   simulatedChips = [],
   onVoiceTranscript,
+  hideVoiceDock = false,
   children,
 }) {
   const {
@@ -158,7 +159,7 @@ export default function ModuleShell({
         </aside>
       )}
 
-      <div className="sv-module-main">
+      <div className={`sv-module-main ${hideVoiceDock ? 'sv-module-main--no-dock' : ''}`}>
         <header className="sv-breadcrumb-bar">
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             {!panelOpen && (
@@ -241,7 +242,7 @@ export default function ModuleShell({
         </main>
       </div>
 
-      {isAllowed && (
+      {!hideVoiceDock && isAllowed && (
         <div
           className={`sv-voice-dock ${panelOpen ? 'sv-voice-dock--with-panel' : ''}`}
           role="region"

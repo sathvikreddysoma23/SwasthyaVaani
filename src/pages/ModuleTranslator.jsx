@@ -229,10 +229,7 @@ export default function ModuleTranslator() {
   return (
     <ModuleShell
       activeModuleId="translator"
-      simulatedChips={[
-        { label: 'Patient: Fever & Sugar', text: 'Doctor sahab, subah khali pet sugar check karwayi thi, aur 3 din se halka bukhar hai.' },
-        { label: 'Patient: Food Timing?', text: 'Ee tablet tinnaka vesukovala leda tindi mundu vesukovala?' },
-      ]}
+      hideVoiceDock
       onVoiceTranscript={(text) => appendTurn(activeSpeaker, text)}
     >
       {/* Header without subtitle + Open Pre-Visit Brief top-right CTA */}
