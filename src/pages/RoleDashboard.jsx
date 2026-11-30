@@ -5,11 +5,6 @@ import { ROLE_META, usePatient } from '../context/PatientContext';
 import { MODULES } from '../data/swasthyaData';
 
 const DOCTOR_CARD_OVERRIDES = {
-  triage: {
-    title: 'Red-Flag Emergency Escalations',
-    summary: 'Review deterministic red-flag alerts and Wing A Casualty priority flags ahead of cabin entry.',
-    cta: 'Open Alert Monitor',
-  },
   brief: {
     title: 'Pre-Visit Symptom Intake & Doctor Brief',
     summary: 'Read structured 3-bullet English clinical briefs (Complaint, Duration, History) synced to the visit.',
@@ -61,7 +56,7 @@ export default function RoleDashboard({ expectedRole }) {
     effectiveRole === 'management'
       ? MODULES.filter((m) => m.id === 'navigation')
       : effectiveRole === 'doctor'
-        ? MODULES.filter((m) => ['triage', 'brief', 'translator', 'prescription'].includes(m.id))
+        ? MODULES.filter((m) => ['brief', 'translator', 'prescription'].includes(m.id))
         : getAllowedModules();
 
   return (
@@ -87,7 +82,6 @@ export default function RoleDashboard({ expectedRole }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <span className="sv-session-pill" style={{ fontWeight: 700 }}>
                 {roleMeta.label}: {currentUser.name}
-                {effectiveRole !== 'management' ? ` · ${patient.token}` : ''}
               </span>
 
               <SettingsMenu />
@@ -111,7 +105,7 @@ export default function RoleDashboard({ expectedRole }) {
                   ? `Campus: ${hospitalMapConfig.hospitalName} · Manage indoor floor maps, wing landmarks, and spoken hospital routes.`
                   : effectiveRole === 'doctor'
                     ? `Department: ${currentUser.department || patient.department} · Choose a clinical tool below.`
-                    : `Department: ${patient.department} (${patient.room}) · Choose a voice feature below.`}
+                    : 'Choose a voice feature below.'}
               </p>
             </div>
 
@@ -126,11 +120,11 @@ export default function RoleDashboard({ expectedRole }) {
               const mgmtOverride =
                 effectiveRole === 'management' && mod.id === 'navigation'
                   ? {
-                    title: 'Hospital Indoor Navigation & Map Manager',
-                    summary:
-                      'Upload your hospital floor plan image/SVG, configure room & wing directions, and apply updates live for patient kiosks.',
-                    cta: 'Open & Apply Hospital Map',
-                  }
+                      title: 'Hospital Indoor Navigation & Map Manager',
+                      summary:
+                        'Upload your hospital floor plan image/SVG, configure room & wing directions, and apply updates live for patient kiosks.',
+                      cta: 'Open & Apply Hospital Map',
+                    }
                   : null;
 
               return (

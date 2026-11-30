@@ -35,15 +35,15 @@ export default function Footer() {
                   </div>
                 </div>
                 <p style={{ color: 'hsla(60, 44%, 96%, 0.78)', fontSize: '15px', lineHeight: 1.5 }}>
-                  Multilingual, voice-first OPD navigation, triage, doctor briefing, and prescription clarity for Indian
-                  multi-specialty hospitals.
+                  Multilingual, voice-first OPD navigation, doctor pre-briefs, clinical translation, and prescription
+                  clarity for Indian multi-specialty hospitals.
                 </p>
               </div>
 
               <div className="footer__top__right">
                 <div className="footer__nav">
                   <div>
-                    <h4>Navigation &amp; Triage</h4>
+                    <h4>Navigation &amp; Pre-Brief</h4>
                     <ul>
                       {MODULES.slice(0, 2).map((m) => (
                         <li key={m.id}>
@@ -56,7 +56,7 @@ export default function Footer() {
                   </div>
 
                   <div>
-                    <h4>Clinical &amp; Pharmacy Voice</h4>
+                    <h4>Translation &amp; Prescription</h4>
                     <ul>
                       {MODULES.slice(2).map((m) => (
                         <li key={m.id}>

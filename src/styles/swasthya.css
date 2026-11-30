@@ -874,7 +874,7 @@ h1 a, h2 a, h3 a, p a {
 
 .sv-modules-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 28px;
   margin-top: 56px;
 }

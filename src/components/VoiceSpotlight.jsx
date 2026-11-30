@@ -25,8 +25,8 @@ export default function VoiceSpotlight() {
               <p>Sign up once as a Patient, Doctor, or Hospital Management team to unlock your tailored workspace.</p>
               <ul>
                 <li><strong>Voice-Guided Navigation:</strong> Hear turn-by-turn floor directions straight to Room 204, Cardiology Lab, Billing, or Pharmacy.</li>
-                <li><strong>Safety-First Triage Guard:</strong> Deterministic chest pain &amp; breathlessness escalation before queue wait.</li>
-                <li><strong>Synced Across Every Desk:</strong> Carries your pre-visit doctor brief, live consultation translator, and native Rx reminders.</li>
+                <li><strong>Pre-Visit Doctor Briefs:</strong> Turn regional voice symptoms into a crisp 3-bullet English summary before consultation.</li>
+                <li><strong>Live Translation &amp; Native Rx Audio:</strong> Communicate clearly in the cabin and understand every Morning/Afternoon/Night dose.</li>
               </ul>
             </div>
 

@@ -324,7 +324,7 @@ export default function Header() {
                   <div className="swp-flex--row">
                     <input
                       type="search"
-                      placeholder="Search voice features, triage, Room 204..."
+                      placeholder="Search navigation, pre-brief, translator, prescription..."
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       aria-label="Search SwasthyaVaani"

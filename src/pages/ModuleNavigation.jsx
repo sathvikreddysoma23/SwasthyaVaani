@@ -145,7 +145,7 @@ export default function ModuleNavigation() {
           <p className="sv-page-subtitle">
             {isManagement
               ? `Signed in as ${currentUser?.name || 'Hospital Management'} · Upload your campus floor plan & update wing directions.`
-              : `Turn-by-turn floor map & voice route for ${patient.patientName} (${patient.token}) · ${hospitalMapConfig.hospitalName}`}
+              : `Turn-by-turn floor map & voice route for ${currentUser?.name || patient.patientName} · ${hospitalMapConfig.hospitalName}`}
           </p>
         </div>
 

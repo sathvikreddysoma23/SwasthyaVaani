@@ -101,8 +101,8 @@ export default function ModulePrescription() {
         <div>
           <span className="sv-eyebrow">
             {isDoctor
-              ? `Doctor Rx Writer & Voice Generator (${patient.token})`
-              : `Discharge & Pharmacy Companion (${patient.token})`}
+              ? 'Doctor Rx Writer & Voice Generator'
+              : 'Discharge & Pharmacy Companion'}
           </span>
           <h1 className="sv-page-title">
             {isDoctor ? 'Issue Prescription & Native Voice Schedule' : 'Voice Prescription Explainer & Dosage Reminders'}

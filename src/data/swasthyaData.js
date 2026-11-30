@@ -18,16 +18,6 @@ export const MODULES = [
     tone: '#145A4D',
   },
   {
-    id: 'triage',
-    path: '/module/triage',
-    title: 'Preliminary Voice Triage & Red-Flag Escalation',
-    shortTitle: 'Triage & Red-Flag SOS',
-    summary:
-      'Safe guidance for minor ailments alongside a deterministic Red-Flag Emergency Guard that instantly spots chest pain or breathing distress and routes to Wing A.',
-    cta: 'Open Voice Triage',
-    tone: '#1A6858',
-  },
-  {
     id: 'brief',
     path: '/module/brief',
     title: 'Pre-Visit Symptom Intake & Doctor Brief',
@@ -327,15 +317,8 @@ export const LOCAL_RX_PRESETS = {
   },
 };
 
-export function clientRedFlagCheck(text = '') {
-  return /chest\s*pain|can'?t\s*breathe|cannot\s*breathe|difficulty\s*breathing|shortness\s*of\s*breath|seene\s*(mein|me)\s*dard|chhati\s*(mein|me)\s*dard|saans\s*(nahi|lene)|gunde\s*noppi|oopiri|nenju\s*vali|moochu|ede\s*novu|severe\s*dizziness|unconscious|fainted|heart\s*attack|sos/i.test(
-    text
-  );
-}
-
 export const SEARCH_INDEX = [
   ...MODULES.map((m) => ({ title: m.title, section: 'Voice Feature', to: m.path })),
-  { title: 'Red-Flag Emergency Guard (Chest Pain / SOS)', section: 'Safety Triage', to: '/module/triage' },
   { title: 'Hospital Floor Map & Directions to Room 204', section: 'Navigation', to: '/module/navigation' },
   { title: 'Hospital Access Code SWASTHYA24', section: 'Voice App', to: '/#voice-app' },
   ...INSIGHTS_ARTICLES.map((a) => ({ title: a.title, section: 'Insights', to: '/#insights' })),

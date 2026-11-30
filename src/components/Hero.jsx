@@ -65,8 +65,8 @@ export default function Hero() {
                   with English forms, complex wings, and rushed consultations.
                 </p>
                 <p style={{ marginTop: '14px' }}>
-                  SwasthyaVaani guides rural, elderly, and first-time patients from indoor wayfinding and triage to
-                  prescription clarity in Hindi, Telugu, Tamil, Kannada, Hinglish, and English.
+                  SwasthyaVaani guides rural, elderly, and first-time patients through indoor wayfinding, pre-visit briefs,
+                  live doctor translation, and prescription clarity in Hindi, Telugu, Tamil, Kannada, Hinglish, and English.
                 </p>
               </div>
               <div className="home-hero__buttons" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
@@ -115,10 +115,10 @@ export default function Hero() {
                 </h3>
                 <div className="home-hero__card__paragraph">
                   {currentUser && activeRole === 'doctor'
-                    ? 'Review structured 3-bullet English briefs, monitor triage alerts, translate live consults, and send voice Rx instructions.'
+                    ? 'Review structured 3-bullet English briefs, translate live consults, and send native voice Rx instructions.'
                     : currentUser && activeRole === 'management'
                       ? 'Hospital Management has dedicated access to Indoor Navigation to upload floor layouts and configure wing directions.'
-                      : 'Spoken indoor hospital wayfinding, preliminary safety triage, doctor translation, and native prescription explanations.'}
+                      : 'Spoken indoor hospital wayfinding, pre-visit symptom briefs, doctor translation, and native prescription explanations.'}
                 </div>
                 {currentUser ? (
                   <Link

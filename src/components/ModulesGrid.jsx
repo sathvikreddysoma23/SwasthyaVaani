@@ -6,11 +6,6 @@ import { ArrowCircleDownIcon } from './Icons';
 import { WhoWeHelpVisual } from './SwasthyaArtwork';
 
 const DOCTOR_CARD_OVERRIDES = {
-  triage: {
-    title: 'Red-Flag Emergency Escalations',
-    summary: 'Monitor deterministic emergency triggers and Wing A Casualty priority flags ahead of cabin entry.',
-    cta: 'Open Alert Monitor',
-  },
   brief: {
     title: 'Pre-Visit Clinical Patient Briefs',
     summary: 'Read crisp 3-bullet English intake summaries (Complaint, Duration, History) synced to each visit.',
@@ -119,7 +114,7 @@ export default function ModulesGrid() {
                   : activeRole === 'management'
                     ? 'Hospital Management accounts have exclusive access to Indoor Navigation so you can upload and apply your campus floor map.'
                     : activeRole === 'doctor'
-                      ? 'Clinical tools tailored for doctors: red-flag escalations, English briefs, live translation, and Rx delivery.'
+                      ? 'Clinical tools tailored for doctors: English briefs, live translation, and Rx delivery.'
                       : 'End-to-end multilingual support inside the hospital — click any feature card below to open it.'}
               </div>
             </div>

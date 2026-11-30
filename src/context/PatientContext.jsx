@@ -26,14 +26,14 @@ export const ROLE_META = {
     label: 'Patient',
     badge: 'Patient Portal',
     defaultRoute: '/dashboard/patient',
-    allowedModules: ['navigation', 'triage', 'brief', 'translator', 'prescription'],
+    allowedModules: ['navigation', 'brief', 'translator', 'prescription'],
   },
   doctor: {
     id: 'doctor',
     label: 'Doctor',
     badge: 'Doctor Workspace',
     defaultRoute: '/dashboard/doctor',
-    allowedModules: ['triage', 'brief', 'translator', 'prescription'],
+    allowedModules: ['brief', 'translator', 'prescription'],
   },
   management: {
     id: 'management',

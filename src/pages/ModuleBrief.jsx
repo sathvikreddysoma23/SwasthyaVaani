@@ -141,7 +141,7 @@ export default function ModuleBrief() {
       <div className="sv-workspace-header">
         <div>
           <span className="sv-eyebrow">
-            {isDoctor ? `Doctor Inbox (${patient.token})` : `Synced to ${patient.token}`}
+            {isDoctor ? 'Doctor Inbox' : 'Pre-Visit Clinical Intake'}
           </span>
           <h1 className="sv-page-title">
             {isDoctor ? 'Clinician Pre-Visit Briefs' : 'Pre-Visit Symptom Intake & Doctor Brief'}
@@ -237,7 +237,7 @@ export default function ModuleBrief() {
             <div>
               <span className="sv-eyebrow">Clinical Summary (English)</span>
               <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#004540' }}>
-                Token {brief.token} · {brief.patientName} ({brief.age} yrs)
+                {brief.patientName} ({brief.age} yrs)
               </h2>
             </div>
             <span style={{ background: '#d9edd4', color: '#004540', fontWeight: 700, padding: '5px 12px', borderRadius: '999px', fontSize: '12px' }}>

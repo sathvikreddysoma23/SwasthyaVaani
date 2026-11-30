@@ -4,7 +4,6 @@ import AOS from 'aos';
 import LandingPage from './pages/LandingPage';
 import RoleDashboard from './pages/RoleDashboard';
 import ModuleNavigation from './pages/ModuleNavigation';
-import ModuleTriage from './pages/ModuleTriage';
 import ModuleBrief from './pages/ModuleBrief';
 import ModuleTranslator from './pages/ModuleTranslator';
 import ModulePrescription from './pages/ModulePrescription';
@@ -39,7 +38,6 @@ export default function App() {
         <Route path="/dashboard/doctor" element={<RoleDashboard expectedRole="doctor" />} />
         <Route path="/dashboard/management" element={<RoleDashboard expectedRole="management" />} />
         <Route path="/module/navigation" element={<ModuleNavigation />} />
-        <Route path="/module/triage" element={<ModuleTriage />} />
         <Route path="/module/brief" element={<ModuleBrief />} />
         <Route path="/module/translator" element={<ModuleTranslator />} />
         <Route path="/module/prescription" element={<ModulePrescription />} />

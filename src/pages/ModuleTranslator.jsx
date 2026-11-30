@@ -173,7 +173,7 @@ export default function ModuleTranslator() {
     >
       <div className="sv-workspace-header">
         <div>
-          <span className="sv-eyebrow">In-Cabin Bridge ({patient.token} · {patient.doctor})</span>
+          <span className="sv-eyebrow">In-Cabin Bridge · {patient.doctor}</span>
           <h1 className="sv-page-title">Real-Time Two-Way Clinical Translator</h1>
         </div>
         <Link to="/module/prescription" className="sv-btn-primary">

@@ -6,7 +6,6 @@ import { useVoiceEngine } from '../hooks/useVoiceEngine';
 import SettingsMenu from './SettingsMenu';
 
 const DOCTOR_SHORT_LABELS = {
-  triage: 'Red-Flag Alerts',
   brief: 'Clinical Briefs',
   translator: 'Doctor Translator',
   prescription: 'Rx Prescriber',
@@ -21,7 +20,6 @@ export default function ModuleShell({
   const {
     language,
     patient,
-    setEmergencyTrigger,
     panelOpen,
     setPanelOpen,
     currentUser,
@@ -74,14 +72,6 @@ export default function ModuleShell({
     onVoiceTranscript?.(text);
   };
 
-  const handleSosTest = () => {
-    setEmergencyTrigger({
-      phrase: 'SOS Test — Acute chest pain & breathing distress',
-      timestamp: Date.now(),
-    });
-    navigate('/module/triage');
-  };
-
   return (
     <div className="sv-module-shell">
       {panelOpen && (
@@ -101,22 +91,22 @@ export default function ModuleShell({
           </div>
 
           <div className="sv-session-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-              <span style={{ fontSize: '10px', fontWeight: 700, color: '#d98617', letterSpacing: '0.07em' }}>
-                {ROLE_META[activeRole]?.label.toUpperCase()}
-              </span>
-              <span className="sv-token-pill">
-                {activeRole === 'management' ? 'MAP ONLY' : patient.token}
-              </span>
+            <div style={{ fontSize: '10px', fontWeight: 700, color: '#d98617', letterSpacing: '0.07em', marginBottom: '4px' }}>
+              {ROLE_META[activeRole]?.label.toUpperCase()}
             </div>
             <div style={{ fontSize: '15px', fontWeight: 700, color: '#004540' }}>
               {currentUser.name}
             </div>
-            <div style={{ fontSize: '12px', color: '#4c7068' }}>
-              {activeRole === 'management'
-                ? currentUser.hospitalName || 'Facility & Wayfinding Desk'
-                : `${patient.department} · ${patient.room.split(',')[0]}`}
-            </div>
+            {activeRole === 'management' && currentUser.hospitalName && (
+              <div style={{ fontSize: '12px', color: '#4c7068', marginTop: '2px' }}>
+                {currentUser.hospitalName}
+              </div>
+            )}
+            {activeRole === 'doctor' && currentUser.department && (
+              <div style={{ fontSize: '12px', color: '#4c7068', marginTop: '2px' }}>
+                {currentUser.department}
+              </div>
+            )}
           </div>
 
           <nav className="sv-module-nav-list" aria-label="Role Navigation Features">
@@ -137,19 +127,14 @@ export default function ModuleShell({
             ))}
           </nav>
 
-          {activeRole !== 'management' && (
-            <div className="sv-voice-desk-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <span style={{ fontSize: '10px', fontWeight: 700, color: '#b71c1c', letterSpacing: '0.06em' }}>
-                  24/7 VOICE DESK
-                </span>
-                <span style={{ fontSize: '14px', fontWeight: 700, color: '#004540' }}>1800-204-8226</span>
-              </div>
-              <button type="button" className="sv-sos-test-btn" onClick={handleSosTest}>
-                SOS Test (Red-Flag)
-              </button>
+          <div className="sv-voice-desk-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <span style={{ fontSize: '10px', fontWeight: 700, color: '#0c4a3e', letterSpacing: '0.06em' }}>
+                24/7 VOICE DESK
+              </span>
+              <span style={{ fontSize: '14px', fontWeight: 700, color: '#004540' }}>1800-204-8226</span>
             </div>
-          )}
+          </div>
         </aside>
       )}
 
@@ -183,7 +168,7 @@ export default function ModuleShell({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', fontWeight: 700 }}>
             <span className="sv-session-pill">
-              {currentUser.name} · {activeRole === 'management' ? 'Map Only' : patient.token}
+              {currentUser.name}
             </span>
 
             {isSpeaking && (
