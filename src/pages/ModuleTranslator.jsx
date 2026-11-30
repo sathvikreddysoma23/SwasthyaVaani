@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ModuleShell from '../components/ModuleShell';
 import MotionCard from '../components/MotionCard';
+import VoiceOrb3D from '../components/VoiceOrb3D';
 import { usePatient } from '../context/PatientContext';
 import { LANGUAGES } from '../data/swasthyaData';
 import { useVoiceEngine } from '../hooks/useVoiceEngine';
@@ -245,11 +246,192 @@ export default function ModuleTranslator() {
         </Link>
       </div>
 
-      {/* Clean Spacious 3-Column Layout with Submerged Flat Mic Channel */}
+      {/* Swapped 3-Column Layout: Patient (Left) <-> 3D Mic (Center) <-> Doctor (Right) */}
       <div className="sv-translator-3col">
-        {/* LEFT CARD: Doctor Section */}
+        {/* LEFT CARD: Patient Section */}
         <MotionCard
           index={0}
+          style={{
+            padding: '28px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#0d4a3e' }}>
+                {t('patientHeading')}
+              </h2>
+              <button
+                type="button"
+                className="sv-speaker-icon-btn"
+                onClick={() => voice.speak(patientText, patientTargetLang)}
+                title={`Play Patient text in ${patientLangMeta.name}`}
+                aria-label="Speak Patient native text"
+              >
+                🔊
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#4c7068' }}>
+                {t('translateToLabel')}
+              </span>
+              <select
+                aria-label={t('preferredLanguage')}
+                value={patientTargetLang}
+                onChange={handlePatientLangSelect}
+                className="sv-form-input"
+                style={{ width: 'auto', minWidth: '126px', padding: '6px 10px', fontSize: '13px', fontWeight: 700 }}
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <textarea
+            value={patientText}
+            onChange={(e) => setPatientText(e.target.value)}
+            placeholder={t('patientTextareaPlaceholder')}
+            style={{
+              width: '100%',
+              flex: 1,
+              minHeight: '240px',
+              padding: '16px',
+              borderRadius: '12px',
+              border: '1.5px solid rgba(13, 74, 62, 0.16)',
+              background: '#faf8f3',
+              fontSize: '15.5px',
+              lineHeight: 1.65,
+              resize: 'vertical',
+            }}
+          />
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginTop: '4px' }}>
+            <button type="button" className="sv-btn-secondary" onClick={handleReadBriefAloud}>
+              🔊 {t('readBriefAloud')}
+            </button>
+
+            <select
+              aria-label="Read aloud language"
+              value={readAloudLang}
+              onChange={(e) => setReadAloudLang(e.target.value)}
+              className="sv-form-input"
+              style={{ width: 'auto', minWidth: '124px', padding: '8px 10px', fontSize: '13px', fontWeight: 700 }}
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              className="sv-btn-secondary"
+              disabled={translating}
+              onClick={() => appendTurn('patient', patientText)}
+            >
+              {t('translateToDoctorBtn')}
+            </button>
+          </div>
+
+          {statusNotice && (
+            <div style={{ background: '#d9edd4', color: '#0d4a3e', padding: '8px 12px', borderRadius: '10px', fontSize: '13px', fontWeight: 700 }}>
+              ✓ {statusNotice}
+            </div>
+          )}
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: 'auto', paddingTop: '4px' }}>
+            <button
+              type="button"
+              className="sv-btn-primary"
+              disabled={generatingBrief}
+              onClick={handleGenerateBriefFromConsult}
+            >
+              {generatingBrief ? t('generatingBrief') : t('generateBriefBtn')}
+            </button>
+
+            <button
+              type="button"
+              className="sv-btn-secondary"
+              style={{ borderColor: '#0d4a3e', background: '#fff' }}
+              onClick={handleConfirmContinue}
+            >
+              ✓ {t('confirmContinueBtn')}
+            </button>
+          </div>
+        </MotionCard>
+
+        {/* MIDDLE TRIGGER: Compact 3D Audio-Reactive Orb Microphone (No excessive vertical margins) */}
+        <div className="sv-recessed-channel">
+          <VoiceOrb3D isListening={voice.isListening} mediaStream={voice.mediaStream} size={112}>
+            <button
+              type="button"
+              className={`sv-flat-mic-btn ${voice.isListening ? 'is-listening' : ''}`}
+              onClick={handleCentralMicToggle}
+              disabled={voice.isTranscribing}
+              aria-label={voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" fill="#ffffff" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
+            </button>
+          </VoiceOrb3D>
+
+          <span
+            style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              color: voice.isListening ? '#b71c1c' : '#0d4a3e',
+              textAlign: 'center',
+              lineHeight: 1.25,
+            }}
+          >
+            {voice.isTranscribing
+              ? 'Converting...'
+              : voice.isListening
+                ? t('tapToStopBtn')
+                : t('tapToSpeakBtn')}
+          </span>
+
+          <button
+            type="button"
+            className="sv-translator-role-pill"
+            onClick={() => setActiveSpeaker((prev) => (prev === 'patient' ? 'doctor' : 'patient'))}
+            title="Switch active microphone speaker"
+          >
+            {activeSpeaker === 'patient'
+              ? `← ${t('speakingAsPatient')} (${patientLangMeta.short})`
+              : `${t('speakingAsDoctor')} →`}{' '}
+            ⇄
+          </button>
+
+          {voice.error && (
+            <span
+              style={{
+                maxWidth: '132px',
+                fontSize: '11.5px',
+                fontWeight: 600,
+                color: '#b71c1c',
+                textAlign: 'center',
+                lineHeight: 1.3,
+              }}
+            >
+              {voice.error}
+            </span>
+          )}
+        </div>
+
+        {/* RIGHT CARD: Doctor Section */}
+        <MotionCard
+          index={1}
           style={{
             padding: '28px',
             display: 'flex',
@@ -319,163 +501,6 @@ export default function ModuleTranslator() {
               onClick={() => appendTurn('doctor', doctorText)}
             >
               {t('translateToPatientBtn')}
-            </button>
-          </div>
-        </MotionCard>
-
-        {/* MIDDLE CHANNEL: Submerged Recessed Track with Flat Circular Deep-Green Mic */}
-        <div className="sv-recessed-channel">
-          <button
-            type="button"
-            className={`sv-flat-mic-btn ${voice.isListening ? 'is-listening' : ''}`}
-            onClick={handleCentralMicToggle}
-            aria-label={voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="9" y="3" width="6" height="11" rx="3" fill="#ffffff" />
-              <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
-            </svg>
-          </button>
-
-          <span
-            style={{
-              fontSize: '11.5px',
-              fontWeight: 700,
-              color: voice.isListening ? '#b71c1c' : '#0d4a3e',
-              textAlign: 'center',
-              lineHeight: 1.25,
-            }}
-          >
-            {voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
-          </span>
-
-          <button
-            type="button"
-            className="sv-translator-role-pill"
-            onClick={() => setActiveSpeaker((prev) => (prev === 'patient' ? 'doctor' : 'patient'))}
-            title="Switch active microphone speaker"
-          >
-            {activeSpeaker === 'patient' ? `${t('speakingAsPatient')} (${patientLangMeta.short})` : t('speakingAsDoctor')} ⇄
-          </button>
-        </div>
-
-        {/* RIGHT CARD: Patient Section */}
-        <MotionCard
-          index={1}
-          style={{
-            padding: '28px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#0d4a3e' }}>
-                {t('patientHeading')}
-              </h2>
-              <button
-                type="button"
-                className="sv-speaker-icon-btn"
-                onClick={() => voice.speak(patientText, patientTargetLang)}
-                title={`Play Patient text in ${patientLangMeta.name}`}
-                aria-label="Speak Patient native text"
-              >
-                🔊
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '12px', fontWeight: 700, color: '#4c7068' }}>
-                {t('translateToLabel')}
-              </span>
-              <select
-                aria-label={t('preferredLanguage')}
-                value={patientTargetLang}
-                onChange={handlePatientLangSelect}
-                className="sv-form-input"
-                style={{ width: 'auto', minWidth: '126px', padding: '6px 10px', fontSize: '13px', fontWeight: 700 }}
-              >
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <textarea
-            value={patientText}
-            onChange={(e) => setPatientText(e.target.value)}
-            placeholder={t('patientTextareaPlaceholder')}
-            style={{
-              width: '100%',
-              flex: 1,
-              minHeight: '240px',
-              padding: '16px',
-              borderRadius: '12px',
-              border: '1.5px solid rgba(13, 74, 62, 0.16)',
-              background: '#faf8f3',
-              fontSize: '15.5px',
-              lineHeight: 1.65,
-              resize: 'vertical',
-            }}
-          />
-
-          {/* Read Brief Aloud + Translate + Generate Doctor Brief + Confirm & Continue */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginTop: '16px' }}>
-            <button type="button" className="sv-btn-secondary" onClick={handleReadBriefAloud}>
-              🔊 {t('readBriefAloud')}
-            </button>
-
-            <select
-              aria-label="Read aloud language"
-              value={readAloudLang}
-              onChange={(e) => setReadAloudLang(e.target.value)}
-              className="sv-form-input"
-              style={{ width: 'auto', minWidth: '124px', padding: '8px 10px', fontSize: '13px', fontWeight: 700 }}
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              className="sv-btn-secondary"
-              disabled={translating}
-              onClick={() => appendTurn('patient', patientText)}
-            >
-              {t('translateToDoctorBtn')}
-            </button>
-          </div>
-
-          {statusNotice && (
-            <div style={{ background: '#d9edd4', color: '#0d4a3e', padding: '8px 12px', borderRadius: '10px', fontSize: '13px', fontWeight: 700 }}>
-              ✓ {statusNotice}
-            </div>
-          )}
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: 'auto', paddingTop: '4px' }}>
-            <button
-              type="button"
-              className="sv-btn-primary"
-              disabled={generatingBrief}
-              onClick={handleGenerateBriefFromConsult}
-            >
-              {generatingBrief ? t('generatingBrief') : t('generateBriefBtn')}
-            </button>
-
-            <button
-              type="button"
-              className="sv-btn-secondary"
-              style={{ borderColor: '#0d4a3e', background: '#fff' }}
-              onClick={handleConfirmContinue}
-            >
-              ✓ {t('confirmContinueBtn')}
             </button>
           </div>
         </MotionCard>

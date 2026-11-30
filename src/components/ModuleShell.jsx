@@ -37,6 +37,7 @@ export default function ModuleShell({
 
   const {
     isListening,
+    isTranscribing,
     isSpeaking,
     transcript,
     interimTranscript,
@@ -252,8 +253,11 @@ export default function ModuleShell({
                 type="button"
                 className={`sv-mic-btn ${isListening ? 'listening' : ''}`}
                 onClick={handleMicToggle}
+                disabled={isTranscribing}
               >
-                {isListening ? (
+                {isTranscribing ? (
+                  <>Converting audio...</>
+                ) : isListening ? (
                   <>
                     <span className="sv-wave-bars" aria-hidden="true">
                       <span />

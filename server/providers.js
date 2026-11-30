@@ -24,11 +24,34 @@ async function providerError(response, provider) {
   return error;
 }
 
+function sanitizeAudioMime(mimeType = '') {
+  const base = String(mimeType || '').split(';')[0].trim().toLowerCase();
+  if (!base || base === 'application/octet-stream') return 'audio/webm';
+  if (base === 'audio/x-wav' || base === 'audio/wave') return 'audio/wav';
+  if (base === 'audio/x-m4a') return 'audio/mp4';
+  if (base === 'audio/x-aac') return 'audio/aac';
+  if (base === 'audio/x-flac') return 'audio/flac';
+  if (base === 'audio/x-mpeg-3' || base === 'audio/x-mp3' || base === 'audio/mpeg3') return 'audio/mpeg';
+  return base;
+}
+
+function extensionForMime(baseMime) {
+  if (baseMime.includes('wav')) return 'wav';
+  if (baseMime.includes('ogg') || baseMime.includes('opus')) return 'ogg';
+  if (baseMime.includes('mp4') || baseMime.includes('m4a')) return 'mp4';
+  if (baseMime.includes('mpeg') || baseMime.includes('mp3')) return 'mp3';
+  if (baseMime.includes('flac')) return 'flac';
+  if (baseMime.includes('aac')) return 'aac';
+  return 'webm';
+}
+
 export async function transcribeAudio(audio, mimeType, language) {
   const key = normalizeKey(process.env.SARVAM_API_KEY);
   if (!key) return { configured: false, transcript: '' };
+  const cleanMime = sanitizeAudioMime(mimeType);
+  const ext = extensionForMime(cleanMime);
   const form = new FormData();
-  form.append('file', new Blob([audio], { type: mimeType || 'audio/webm' }), 'recording.webm');
+  form.append('file', new Blob([audio], { type: cleanMime }), `recording.${ext}`);
   form.append('model', process.env.SARVAM_STT_MODEL || 'saaras:v4');
   form.append('language_code', language || 'unknown');
   form.append('mode', 'transcribe');

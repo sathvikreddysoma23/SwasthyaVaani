@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ModuleShell from '../components/ModuleShell';
 import MotionCard from '../components/MotionCard';
+import VoiceOrb3D from '../components/VoiceOrb3D';
 import { usePatient } from '../context/PatientContext';
 import { LANGUAGES } from '../data/swasthyaData';
 import { useVoiceEngine } from '../hooks/useVoiceEngine';
@@ -231,23 +232,35 @@ export default function ModuleBrief() {
             />
           </div>
 
-          {/* Bottom center standard flat deep-green mic */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', marginTop: '24px' }}>
-            <button
-              type="button"
-              className={`sv-flat-mic-btn ${voice.isListening ? 'is-listening' : ''}`}
-              style={{ width: '60px', height: '60px', boxShadow: '0 4px 12px rgba(13, 74, 62, 0.2)' }}
-              onClick={handleCentralMicToggle}
-              aria-label={voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect x="9" y="3" width="6" height="11" rx="3" fill="#ffffff" />
-                <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
-              </svg>
-            </button>
+          {/* Bottom center 3D audio-reactive deep-green mic with compact margin */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
+            <VoiceOrb3D isListening={voice.isListening} mediaStream={voice.mediaStream} size={116}>
+              <button
+                type="button"
+                className={`sv-flat-mic-btn ${voice.isListening ? 'is-listening' : ''}`}
+                style={{ width: '58px', height: '58px', boxShadow: '0 4px 12px rgba(13, 74, 62, 0.22)' }}
+                onClick={handleCentralMicToggle}
+                disabled={voice.isTranscribing}
+                aria-label={voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" rx="3" fill="#ffffff" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+              </button>
+            </VoiceOrb3D>
             <span style={{ fontSize: '13.5px', fontWeight: 700, color: voice.isListening ? '#b71c1c' : '#0d4a3e' }}>
-              {voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
+              {voice.isTranscribing
+                ? 'Converting audio to text...'
+                : voice.isListening
+                  ? t('tapToStopBtn')
+                  : t('tapToSpeakBtn')}
             </span>
+            {voice.error && (
+              <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#b71c1c', textAlign: 'center' }}>
+                {voice.error}
+              </span>
+            )}
           </div>
         </MotionCard>
 
