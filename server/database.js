@@ -1,13 +1,34 @@
 import { MongoClient } from 'mongodb';
 
-const rawUri = String(process.env.MONGODB_URI || '').trim();
-const uri = rawUri || 'mongodb://localhost:27017/swasthyavaani';
-const client = new MongoClient(uri, { serverSelectionTimeoutMS: 2500 });
 let database = null;
 let state = 'disabled';
 
+function encodeCredentialPart(part = '') {
+  try {
+    return encodeURIComponent(decodeURIComponent(part));
+  } catch {
+    return encodeURIComponent(part);
+  }
+}
+
+function normalizeMongoUri(raw = '') {
+  const trimmed = String(raw || '').trim().replace(/^['"]|['"]$/g, '');
+  const schemeMatch = trimmed.match(/^(mongodb(?:\+srv)?:\/\/)(.+)$/i);
+  if (!schemeMatch) return trimmed;
+  const [, scheme, rest] = schemeMatch;
+  const lastAt = rest.lastIndexOf('@');
+  if (lastAt < 0) return trimmed;
+  const auth = rest.slice(0, lastAt);
+  const hostAndPath = rest.slice(lastAt + 1);
+  const colonIdx = auth.indexOf(':');
+  if (colonIdx < 0) return `${scheme}${encodeCredentialPart(auth)}@${hostAndPath}`;
+  const user = auth.slice(0, colonIdx);
+  const pass = auth.slice(colonIdx + 1);
+  return `${scheme}${encodeCredentialPart(user)}:${encodeCredentialPart(pass)}@${hostAndPath}`;
+}
+
 export async function initDatabase() {
-  const configuredUri = String(process.env.MONGODB_URI || '').trim();
+  const configuredUri = normalizeMongoUri(process.env.MONGODB_URI || '');
   if (!configuredUri && !process.env.DOCKER_COMPOSE) {
     state = 'disabled';
     return;
@@ -16,7 +37,7 @@ export async function initDatabase() {
   state = 'connecting';
   try {
     const activeUri = configuredUri || 'mongodb://mongo:27017/swasthyavaani';
-    const activeClient = activeUri === uri ? client : new MongoClient(activeUri, { serverSelectionTimeoutMS: 2500 });
+    const activeClient = new MongoClient(activeUri, { serverSelectionTimeoutMS: 8000 });
     await activeClient.connect();
     database = activeClient.db(process.env.MONGODB_DB || 'swasthyavaani');
     await database.collection('patients').createIndex({ token: 1 }, { unique: true });
@@ -55,5 +76,7 @@ export async function nextToken() {
     { $inc: { value: 1 } },
     { upsert: true, returnDocument: 'after' },
   );
-  return `OP-${(result.value || result).value}`;
+  const doc = result?.value && typeof result.value === 'object' ? result.value : result;
+  const tokenNum = Number(doc?.value);
+  return Number.isFinite(tokenNum) ? `OP-${tokenNum}` : null;
 }

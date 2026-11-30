@@ -249,7 +249,7 @@ app.post('/api/brief/generate', async (req, res, next) => {
     let modelText = null;
     try {
       modelText = await askNemotron(
-        'You create concise clinician-facing intake summaries from patient-reported text. Do not diagnose, prescribe, infer facts, or add unsupported details. Return only a JSON object with keys: chiefComplaint, duration, medicalHistory.',
+        'You create concise clinician-facing intake summaries in clear English from patient-reported text. Do not diagnose, prescribe, infer facts, or add unsupported details. Return only a JSON object with keys: chiefComplaint, duration, medicalHistory.',
         JSON.stringify({ transcript: transcript || existing.complaint, medicalHistory: history || existing.history || '' }),
         280,
       );
@@ -282,6 +282,14 @@ app.post('/api/brief/generate', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+const TRANSLATE_LANGUAGE_NAMES = {
+  'en-IN': 'English',
+  'hi-IN': 'Hindi (in Devanagari script)',
+  'te-IN': 'Telugu (in Telugu script)',
+  'ta-IN': 'Tamil (in Tamil script)',
+  'kn-IN': 'Kannada (in Kannada script)',
+};
+
 app.post('/api/translate', async (req, res, next) => {
   try {
     const text = cleanText(req.body?.text);
@@ -289,10 +297,11 @@ app.post('/api/translate', async (req, res, next) => {
     const targetLanguage = cleanText(req.body?.targetLanguage, 12) || (direction === 'patient-to-doctor' ? 'en-IN' : 'hi-IN');
     if (!text) return res.status(400).json({ ok: false, error: 'Text is required.' });
 
+    const targetLabel = TRANSLATE_LANGUAGE_NAMES[targetLanguage] || targetLanguage;
     let translatedText = null;
     try {
       translatedText = await askNemotron(
-        `Translate the speaker's hospital message faithfully into ${targetLanguage}. Preserve medical accuracy and patient meaning. Do not add medical advice or commentary. Return only the translated text.`,
+        `Translate the speaker's hospital message faithfully into ${targetLabel}. Preserve medical accuracy and patient meaning. Do not add medical advice, notes, or commentary. Return only the translated text in ${targetLabel}.`,
         text,
         350,
       );
