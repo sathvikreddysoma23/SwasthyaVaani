@@ -1,69 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ModuleShell from '../components/ModuleShell';
+import MotionCard from '../components/MotionCard';
+import VoiceOrb3D from '../components/VoiceOrb3D';
 import { usePatient } from '../context/PatientContext';
 import { LANGUAGES } from '../data/swasthyaData';
 import { useVoiceEngine } from '../hooks/useVoiceEngine';
-
-const PATIENT_SAMPLE_PHRASES = [
-  {
-    id: 'p1',
-    label: 'Hindi: Sugar & fever check',
-    original: 'Doctor sahab, subah khali pet sugar check karwayi thi, aur 3 din se halka bukhar hai.',
-    translated: 'Doctor, I had my fasting blood sugar checked this morning, and I have had a mild fever for 3 days.',
-  },
-  {
-    id: 'p2',
-    label: 'Telugu: Tablet timing?',
-    original: 'Ee tablet tinnaka vesukovala leda tindi mundu vesukovala?',
-    translated: 'Should I take this tablet after eating food or before breakfast?',
-  },
-  {
-    id: 'p3',
-    label: 'Tamil: Fasting test?',
-    original: 'Indha blood test-ukku eppo varanum, saappidaama varanuma?',
-    translated: 'When should I come for this blood test, and do I need to come on an empty stomach?',
-  },
-];
-
-const DOCTOR_SAMPLE_PHRASES = [
-  {
-    id: 'd1',
-    label: 'Take after food',
-    original: 'Take Dolo 650 only if temperature is above 100 degrees, always after food.',
-    translations: {
-      'en-IN': 'Take Dolo 650 only if temperature is above 100 degrees, always after food.',
-      'hi-IN': 'डोलो 650 केवल तभी लें जब बुखार 100 डिग्री से ऊपर हो, और हमेशा खाना खाने के बाद लें।',
-      'te-IN': 'జ్వరం 100 డిగ్రీల కంటే ఎక్కువగా ఉంటేనే డోలో 650 వేసుకోండి, అది కూడా ఎప్పుడూ భోజనం తర్వాతే.',
-      'ta-IN': 'காய்ச்சல் 100 டிகிரிக்கு மேல் இருந்தால் மட்டுமே டோலோ 650 சாப்பிட்ட பிறகு எடுத்துக்கொள்ளுங்கள்.',
-      'kn-IN': 'ಜ್ವರ 100 ಡಿಗ್ರಿಗಿಂತ ಹೆಚ್ಚಿದ್ದರೆ ಮಾತ್ರ ಡೋಲೋ 650 ಅನ್ನು ಊಟದ ನಂತರ ತೆಗೆದುಕೊಳ್ಳಿ.',
-    },
-  },
-  {
-    id: 'd2',
-    label: '8 AM fasting sugar test',
-    original: 'Please come tomorrow morning at 8 AM on an empty stomach for HbA1c and fasting blood test.',
-    translations: {
-      'en-IN': 'Please come tomorrow morning at 8 AM on an empty stomach for HbA1c and fasting blood test.',
-      'hi-IN': 'कृपया कल सुबह 8 बजे खाली पेट आएं, HbA1c और फास्टिंग ब्लड शुगर टेस्ट के लिए।',
-      'te-IN': 'దయచేసి రేపు ఉదయం 8 గంటలకు ఖాళీ కడుపుతో HbA1c మరియు షుగర్ పరీక్ష కోసం రండి.',
-      'ta-IN': 'நாளை காலை 8 மணிக்கு வெறும் வயிற்றில் HbA1c மற்றும் சர்க்கரை பரிசோதனைக்கு வாருங்கள்.',
-      'kn-IN': 'ದಯವಿಟ್ಟು ನಾಳೆ ಬೆಳಿಗ್ಗೆ 8 ಗಂಟೆಗೆ ಖಾಲಿ ಹೊಟ್ಟೆಯಲ್ಲಿ HbA1c ಮತ್ತು ರಕ್ತ ಪರೀಕ್ಷೆಗೆ ಬನ್ನಿ.',
-    },
-  },
-  {
-    id: 'd3',
-    label: 'Follow-up Saturday',
-    original: 'Complete the 5-day course and visit Room 204 again on Saturday with the lab report.',
-    translations: {
-      'en-IN': 'Complete the 5-day course and visit Room 204 again on Saturday with the lab report.',
-      'hi-IN': '5 दिन का कोर्स पूरा करें और शनिवार को लैब रिपोर्ट लेकर फिर से कमरा 204 में आएं।',
-      'te-IN': '5 రోజుల కోర్సు పూర్తి చేసి, శనివారం ల్యాబ్ రిపోర్టుతో మళ్లీ రూమ్ 204కి రండి.',
-      'ta-IN': '5 நாள் மருந்தை முழுமையாக முடித்து, சனிக்கிழமை ஆய்வக அறிக்கையுடன் அறை 204க்கு வாருங்கள்.',
-      'kn-IN': '5 ದಿನಗಳ ಕೋರ್ಸ್ ಪೂರ್ಣಗೊಳಿಸಿ, ಶನಿವಾರ ಲ್ಯಾಬ್ ವರದಿಯೊಂದಿಗೆ ಮತ್ತೆ ರೂಮ್ 204ಕ್ಕೆ ಬನ್ನಿ.',
-    },
-  },
-];
 
 function translateTextQuick(text, direction, targetLang) {
   const lower = text.toLowerCase();
@@ -77,7 +19,7 @@ function translateTextQuick(text, direction, targetLang) {
     if (lower.includes('blood') || lower.includes('test')) {
       return 'Do I need to come on an empty stomach for this blood test?';
     }
-    return `Translated to English for Doctor: "${text}"`;
+    return `Translated to English: "${text}"`;
   }
 
   const prefixByLang = {
@@ -91,13 +33,20 @@ function translateTextQuick(text, direction, targetLang) {
 }
 
 export default function ModuleTranslator() {
-  const { language, patient, t } = usePatient();
+  const { language, setLanguage, patient, t } = usePatient();
   const langMeta = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
-  const patientVoice = useVoiceEngine(language);
-  const doctorVoice = useVoiceEngine('en-IN');
+  const voice = useVoiceEngine(language);
 
-  const [patientDraft, setPatientDraft] = useState('');
-  const [doctorDraft, setDoctorDraft] = useState('');
+  // Active speaker controls which side the central 3D mic captures for
+  const [activeSpeaker, setActiveSpeaker] = useState('patient');
+  const [doctorText, setDoctorText] = useState(
+    'Take Dolo 650 only if temperature is above 100 degrees, always after food.'
+  );
+  const [patientText, setPatientText] = useState(
+    'Doctor sahab, mujhe 3 din se halka bukhar aur sookhi khansi hai.'
+  );
+  const [translating, setTranslating] = useState(false);
+
   const [messages, setMessages] = useState([
     {
       id: 'init-1',
@@ -112,40 +61,50 @@ export default function ModuleTranslator() {
       id: 'init-2',
       speaker: 'doctor',
       originalLang: 'en-IN',
-      originalText: 'Okay Ramesh ji, let us check your throat and blood sugar today.',
+      originalText: 'Okay, let us check your throat and blood sugar today.',
       translatedLang: language,
-      translatedText:
-        DOCTOR_SAMPLE_PHRASES[1].translations[language] ||
-        'Okay Ramesh ji, let us check your throat and blood sugar today.',
+      translatedText: 'Okay, let us check your throat and blood sugar today.',
       timestamp: '10:15 AM',
     },
   ]);
 
-  const appendTurn = async (speaker, originalText, explicitTranslated) => {
+  const appendTurn = async (speaker, originalText) => {
     const clean = originalText.trim();
     if (!clean) return;
 
-    let translatedText = explicitTranslated;
-    if (!translatedText) {
-      const direction = speaker === 'patient' ? 'patient-to-doctor' : 'doctor-to-patient';
-      try {
-        const response = await fetch('/api/translate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            text: clean,
-            direction,
-            targetLanguage: direction === 'patient-to-doctor' ? 'en-IN' : language,
-          }),
-        });
-        if (!response.ok) throw new Error('Translation service unavailable');
-        const result = await response.json();
-        translatedText = result.translatedBy === 'nemotron'
+    const direction = speaker === 'patient' ? 'patient-to-doctor' : 'doctor-to-patient';
+    const targetLanguage = speaker === 'patient' ? 'en-IN' : language;
+
+    setTranslating(true);
+    let translatedText = '';
+    try {
+      const response = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: clean,
+          direction,
+          targetLanguage,
+        }),
+      });
+      if (!response.ok) throw new Error('Translation service unavailable');
+      const result = await response.json();
+      translatedText =
+        result.translatedBy === 'nemotron'
           ? result.translatedText
           : translateTextQuick(clean, direction, language);
-      } catch {
-        translatedText = translateTextQuick(clean, direction, language);
-      }
+    } catch {
+      translatedText = translateTextQuick(clean, direction, language);
+    } finally {
+      setTranslating(false);
+    }
+
+    if (speaker === 'patient') {
+      setPatientText(clean);
+      setDoctorText(translatedText);
+    } else {
+      setDoctorText(clean);
+      setPatientText(translatedText);
     }
 
     const newItem = {
@@ -153,23 +112,34 @@ export default function ModuleTranslator() {
       speaker,
       originalLang: speaker === 'patient' ? language : 'en-IN',
       originalText: clean,
-      translatedLang: speaker === 'patient' ? 'en-IN' : language,
+      translatedLang: targetLanguage,
       translatedText,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
     setMessages((prev) => [...prev, newItem]);
-    doctorVoice.speak(translatedText, newItem.translatedLang);
+    voice.speak(translatedText, newItem.translatedLang);
+  };
+
+  const handleCentralMicToggle = () => {
+    if (voice.isListening) {
+      voice.stopListening();
+      return;
+    }
+    const listenLang = activeSpeaker === 'doctor' ? 'en-IN' : language;
+    voice.startListening(listenLang, (finalText) => {
+      appendTurn(activeSpeaker, finalText);
+    });
   };
 
   return (
     <ModuleShell
       activeModuleId="translator"
       simulatedChips={[
-        { label: 'Patient (HI): Sugar & Fever', text: PATIENT_SAMPLE_PHRASES[0].original },
-        { label: 'Patient (TE): Food Timing?', text: PATIENT_SAMPLE_PHRASES[1].original },
+        { label: 'Patient: Fever & Sugar', text: 'Doctor sahab, subah khali pet sugar check karwayi thi, aur 3 din se halka bukhar hai.' },
+        { label: 'Patient: Food Timing?', text: 'Ee tablet tinnaka vesukovala leda tindi mundu vesukovala?' },
       ]}
-      onVoiceTranscript={(text) => appendTurn('patient', text)}
+      onVoiceTranscript={(text) => appendTurn(activeSpeaker, text)}
     >
       <div className="sv-workspace-header">
         <div>
@@ -181,116 +151,172 @@ export default function ModuleTranslator() {
         </Link>
       </div>
 
-      <div style={{ display: 'grid', gap: '20px', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', marginBottom: '22px' }}>
-        <section className="sv-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#004540' }}>
-              {t('patientSide')} ({langMeta.name})
-            </h2>
+      {/* Two equal side-by-side glassmorphic cards with Central 3D Mic Trigger */}
+      <div className="sv-translator-split">
+        {/* LEFT CARD: Doctor Section */}
+        <MotionCard
+          index={0}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px',
+            minHeight: '340px',
+            paddingRight: '34px',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <h2 style={{ fontSize: '23px', fontWeight: 700, color: '#0d4a3e' }}>
+                {t('doctorHeading')}
+              </h2>
+              <button
+                type="button"
+                className="sv-speaker-icon-btn"
+                onClick={() => voice.speak(doctorText, 'en-IN')}
+                title="Play Doctor text in English"
+                aria-label="Speak Doctor English text"
+              >
+                🔊
+              </button>
+            </div>
+            <span style={{ fontSize: '12px', fontWeight: 700, background: '#f5f2ea', padding: '4px 10px', borderRadius: '999px', color: '#0d4a3e' }}>
+              English (en-IN)
+            </span>
+          </div>
+
+          <textarea
+            value={doctorText}
+            onChange={(e) => setDoctorText(e.target.value)}
+            placeholder={t('doctorTextareaPlaceholder')}
+            style={{
+              width: '100%',
+              flex: 1,
+              minHeight: '185px',
+              padding: '14px 16px',
+              borderRadius: '12px',
+              border: '1.5px solid rgba(13, 74, 62, 0.16)',
+              background: '#faf8f3',
+              fontSize: '15.5px',
+              lineHeight: 1.5,
+              resize: 'vertical',
+            }}
+          />
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: 'auto' }}>
             <button
               type="button"
-              className={`sv-mic-btn ${patientVoice.isListening ? 'listening' : ''}`}
-              onClick={() =>
-                patientVoice.isListening
-                  ? patientVoice.stopListening()
-                  : patientVoice.startListening(language, (finalText) => appendTurn('patient', finalText))
-              }
+              className="sv-btn-primary"
+              disabled={translating}
+              onClick={() => appendTurn('doctor', doctorText)}
             >
-              {patientVoice.isListening ? t('stopListeningMic') : `🎙 ${t('patientMic')} (${langMeta.short})`}
+              {t('translateToPatientBtn')}
             </button>
           </div>
+        </MotionCard>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            {PATIENT_SAMPLE_PHRASES.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className="sv-workspace-chip"
-                onClick={() => appendTurn('patient', p.original, p.translated)}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              appendTurn('patient', patientDraft);
-              setPatientDraft('');
-            }}
-            style={{ display: 'flex', gap: '8px', marginTop: 'auto' }}
-          >
-            <input
-              type="text"
-              value={patientDraft}
-              onChange={(e) => setPatientDraft(e.target.value)}
-              placeholder={`${t('placeholderPatient')} ${langMeta.name}...`}
-              style={{ flex: 1, padding: '10px 12px', borderRadius: '10px', border: '1.5px solid rgba(12, 74, 62, 0.16)', fontSize: '14px' }}
-            />
-            <button type="submit" className="sv-btn-secondary">
-              → EN
-            </button>
-          </form>
-        </section>
-
-        <section className="sv-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#004540' }}>
-              {t('doctorSide')}
-            </h2>
+        {/* CENTRAL 3D AUDIO-REACTIVE MIC OVERLAPPING BOUNDARY */}
+        <div className="sv-translator-center-orb">
+          <VoiceOrb3D isListening={voice.isListening} size={146}>
             <button
               type="button"
-              className={`sv-mic-btn ${doctorVoice.isListening ? 'listening' : ''}`}
-              style={!doctorVoice.isListening ? { background: '#0c4a3e', color: '#fff' } : undefined}
-              onClick={() =>
-                doctorVoice.isListening
-                  ? doctorVoice.stopListening()
-                  : doctorVoice.startListening('en-IN', (finalText) => appendTurn('doctor', finalText))
-              }
+              className={`sv-circle-mic-btn ${voice.isListening ? 'is-listening' : ''}`}
+              onClick={handleCentralMicToggle}
+              aria-label={voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
             >
-              {doctorVoice.isListening ? t('stopListeningMic') : `🎙 ${t('doctorMic')}`}
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" fill="#ffffff" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
             </button>
-          </div>
+          </VoiceOrb3D>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            {DOCTOR_SAMPLE_PHRASES.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                className="sv-workspace-chip"
-                onClick={() => appendTurn('doctor', d.original, d.translations[language] || d.translations['en-IN'])}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              appendTurn('doctor', doctorDraft);
-              setDoctorDraft('');
-            }}
-            style={{ display: 'flex', gap: '8px', marginTop: 'auto' }}
+          <button
+            type="button"
+            className="sv-translator-role-pill"
+            onClick={() => setActiveSpeaker((prev) => (prev === 'patient' ? 'doctor' : 'patient'))}
+            title="Switch central microphone speaker"
           >
-            <input
-              type="text"
-              value={doctorDraft}
-              onChange={(e) => setDoctorDraft(e.target.value)}
-              placeholder={t('placeholderDoctor')}
-              style={{ flex: 1, padding: '10px 12px', borderRadius: '10px', border: '1.5px solid rgba(12, 74, 62, 0.16)', fontSize: '14px' }}
-            />
-            <button type="submit" className="sv-btn-secondary">
-              → {langMeta.short}
+            {activeSpeaker === 'patient' ? `${t('speakingAsPatient')} (${langMeta.short})` : t('speakingAsDoctor')} ⇄
+          </button>
+        </div>
+
+        {/* RIGHT CARD: Patient Section */}
+        <MotionCard
+          index={1}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px',
+            minHeight: '340px',
+            paddingLeft: '34px',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <h2 style={{ fontSize: '23px', fontWeight: 700, color: '#0d4a3e' }}>
+                {t('patientHeading')}
+              </h2>
+              <button
+                type="button"
+                className="sv-speaker-icon-btn"
+                onClick={() => voice.speak(patientText, language)}
+                title={`Play Patient text in ${langMeta.name}`}
+                aria-label="Speak Patient native text"
+              >
+                🔊
+              </button>
+            </div>
+
+            <select
+              aria-label={t('preferredLanguage')}
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              className="sv-form-input"
+              style={{ width: 'auto', minWidth: '126px', padding: '6px 10px', fontSize: '13px', fontWeight: 700 }}
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <textarea
+            value={patientText}
+            onChange={(e) => setPatientText(e.target.value)}
+            placeholder={t('patientTextareaPlaceholder')}
+            style={{
+              width: '100%',
+              flex: 1,
+              minHeight: '185px',
+              padding: '14px 16px',
+              borderRadius: '12px',
+              border: '1.5px solid rgba(13, 74, 62, 0.16)',
+              background: '#faf8f3',
+              fontSize: '15.5px',
+              lineHeight: 1.5,
+              resize: 'vertical',
+            }}
+          />
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: 'auto', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              className="sv-btn-primary"
+              disabled={translating}
+              onClick={() => appendTurn('patient', patientText)}
+            >
+              {t('translateToDoctorBtn')}
             </button>
-          </form>
-        </section>
+          </div>
+        </MotionCard>
       </div>
 
-      <section className="sv-card">
+      {/* Scrollable Live Bilingual Consultation History */}
+      <MotionCard index={2}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-          <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#004540' }}>
+          <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#0d4a3e' }}>
             {t('feedTitle')} ({messages.length} {t('turnsWord')})
           </h3>
           <button
@@ -303,17 +329,17 @@ export default function ModuleTranslator() {
           </button>
         </div>
 
-        <div style={{ display: 'grid', gap: '12px', maxHeight: '340px', overflowY: 'auto', paddingRight: '4px' }}>
+        <div style={{ display: 'grid', gap: '12px', maxHeight: '260px', overflowY: 'auto', paddingRight: '4px' }}>
           {messages.map((msg) => {
-            const isPatient = msg.speaker === 'patient';
+            const isPatientMsg = msg.speaker === 'patient';
             return (
               <div
                 key={msg.id}
                 style={{
-                  background: isPatient ? '#fffaf0' : '#f4faf3',
-                  borderLeft: `4px solid ${isPatient ? '#ffa737' : '#0c4a3e'}`,
+                  background: isPatientMsg ? '#fffaf0' : '#f4faf3',
+                  borderLeft: `4px solid ${isPatientMsg ? '#ffa737' : '#0d4a3e'}`,
                   borderRadius: '10px',
-                  padding: '13px 16px',
+                  padding: '12px 15px',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'flex-start',
@@ -322,12 +348,12 @@ export default function ModuleTranslator() {
               >
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#4c7068', marginBottom: '4px' }}>
-                    {isPatient ? t('rolePatient').toUpperCase() : t('roleDoctor').toUpperCase()} · {msg.timestamp}
+                    {isPatientMsg ? t('patientHeading').toUpperCase() : t('doctorHeading').toUpperCase()} · {msg.timestamp}
                   </div>
-                  <p style={{ fontSize: '13.5px', color: '#4c7068', marginBottom: '5px' }}>
+                  <p style={{ fontSize: '13.5px', color: '#4c7068', marginBottom: '4px' }}>
                     {msg.originalText}
                   </p>
-                  <p style={{ fontSize: '15.5px', fontWeight: 700, color: '#004540' }}>
+                  <p style={{ fontSize: '15px', fontWeight: 700, color: '#0d4a3e' }}>
                     {msg.translatedText}
                   </p>
                 </div>
@@ -335,7 +361,7 @@ export default function ModuleTranslator() {
                   type="button"
                   className="sv-btn-secondary"
                   style={{ flexShrink: 0, padding: '6px 12px', fontSize: '12.5px' }}
-                  onClick={() => doctorVoice.speak(msg.translatedText, msg.translatedLang)}
+                  onClick={() => voice.speak(msg.translatedText, msg.translatedLang)}
                 >
                   🔊 {t('replayBtn')}
                 </button>
@@ -343,7 +369,7 @@ export default function ModuleTranslator() {
             );
           })}
         </div>
-      </section>
+      </MotionCard>
     </ModuleShell>
   );
 }

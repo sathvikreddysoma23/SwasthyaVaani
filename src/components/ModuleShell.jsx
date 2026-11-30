@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { ROLE_META, usePatient } from '../context/PatientContext';
 import { LANGUAGES, MODULES } from '../data/swasthyaData';
@@ -213,7 +214,14 @@ export default function ModuleShell({
 
         <main className="sv-workspace">
           {isAllowed ? (
-            children
+            <motion.div
+              key={activeModuleId}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.32, ease: 'easeOut' }}
+            >
+              {children}
+            </motion.div>
           ) : (
             <section className="sv-card" style={{ maxWidth: '640px', margin: '36px auto', textAlign: 'center' }}>
               <h1 className="sv-page-title" style={{ marginBottom: '10px' }}>

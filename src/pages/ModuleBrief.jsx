@@ -1,29 +1,13 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import ModuleShell from '../components/ModuleShell';
+import MotionCard from '../components/MotionCard';
+import VoiceOrb3D from '../components/VoiceOrb3D';
 import { usePatient } from '../context/PatientContext';
 import { LANGUAGES } from '../data/swasthyaData';
 import { useVoiceEngine } from '../hooks/useVoiceEngine';
 
-const INTAKE_CHIPS = [
-  {
-    label: 'Hinglish: 3-Day Fever & Cough',
-    text: 'Mujhe 3 din se bukhar aur khansi hai, shaam ko thakan lagti hai. Sugar ki dawai Metformin leta hoon.',
-    history: 'Type 2 Diabetes (Metformin 500mg), Mild Hypertension; no known drug allergies',
-  },
-  {
-    label: 'Tenglish: Stomach Pain',
-    text: 'Naku 2 rojulu ga kadupu noppi mariyu acidity ga undi after lunch.',
-    history: 'Occasional gastritis; no prior surgeries; no known drug allergies',
-  },
-  {
-    label: 'Kanglish: Knee Pain',
-    text: 'Nanage 5 dinagalu inda knee joint pain tumba ide, stairs hatthakke kashta aagutte.',
-    history: 'Mild osteoarthritis; on calcium supplements; no drug allergies',
-  },
-];
-
-function buildFallbackBrief(transcript, patient, history) {
+function buildFallbackBrief(transcript, patient) {
   const durMatch = transcript.match(/(\d+\s*(?:days?|din|rojulu|naal|dinagalu|weeks?|months?))/i);
   const duration = durMatch
     ? durMatch[1].replace(/dinagalu|rojulu|naal|din/i, 'days')
@@ -46,7 +30,7 @@ function buildFallbackBrief(transcript, patient, history) {
     doctor: patient.doctor,
     chiefComplaint,
     duration,
-    medicalHistory: history.trim() || patient.history,
+    medicalHistory: patient.history,
     rawTranscript: transcript,
     generatedAt: new Date().toISOString(),
   };
@@ -55,32 +39,58 @@ function buildFallbackBrief(transcript, patient, history) {
 export default function ModuleBrief() {
   const { language, patient, updatePatient, activeRole, currentUser, t } = usePatient();
   const isDoctor = activeRole === 'doctor';
-  const { speak } = useVoiceEngine(language);
-  const langMeta = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
+  const navigate = useNavigate();
+  const voice = useVoiceEngine(language);
 
   const [intakeText, setIntakeText] = useState(
     'Mujhe 3 din se bukhar aur khansi hai, shaam ko thakan lagti hai.'
   );
-  const [historyText, setHistoryText] = useState(patient.history);
+  const [readLang, setReadLang] = useState(language || 'en-IN');
+  const [explanationText, setExplanationText] = useState(patient.complaint);
   const [loading, setLoading] = useState(false);
-  const [brief, setBrief] = useState({
-    token: patient.token,
-    patientName: currentUser && !isDoctor ? currentUser.name : patient.patientName,
-    age: patient.age,
-    department: patient.department,
-    doctor: patient.doctor,
-    chiefComplaint: patient.complaint,
-    duration: patient.duration,
-    medicalHistory: patient.history,
-    rawTranscript: 'Mujhe 3 din se bukhar aur khansi hai, shaam ko thakan lagti hai.',
-    generatedAt: new Date().toISOString(),
-  });
+  const [translatingOutput, setTranslatingOutput] = useState(false);
+  const [confirmedMsg, setConfirmedMsg] = useState('');
 
-  const handleGenerateBrief = async (spokenText = intakeText, customHistory = historyText) => {
-    setIntakeText(spokenText);
-    if (customHistory !== historyText) {
-      setHistoryText(customHistory);
+  const displayName = currentUser && !isDoctor ? currentUser.name : patient.patientName;
+  const displayAge = currentUser && !isDoctor && currentUser.age ? currentUser.age : patient.age;
+
+  useEffect(() => {
+    setReadLang(language || 'en-IN');
+  }, [language]);
+
+  const translateExplanation = async (englishText, targetCode) => {
+    if (!englishText) return '';
+    if (targetCode === 'en-IN') {
+      setExplanationText(englishText);
+      return englishText;
     }
+    setTranslatingOutput(true);
+    try {
+      const res = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: englishText,
+          direction: 'doctor-to-patient',
+          targetLanguage: targetCode,
+        }),
+      });
+      if (!res.ok) throw new Error('API unavailable');
+      const data = await res.json();
+      const translated = data.translatedText || englishText;
+      setExplanationText(translated);
+      return translated;
+    } catch {
+      setExplanationText(englishText);
+      return englishText;
+    } finally {
+      setTranslatingOutput(false);
+    }
+  };
+
+  const handleGenerateBrief = async (spokenText = intakeText) => {
+    setIntakeText(spokenText);
+    setConfirmedMsg('');
     setLoading(true);
     try {
       const res = await fetch('/api/brief/generate', {
@@ -89,55 +99,71 @@ export default function ModuleBrief() {
         body: JSON.stringify({
           transcript: spokenText,
           token: patient.token,
-          history: customHistory,
+          history: patient.history,
         }),
       });
       if (!res.ok) throw new Error('API unavailable');
       const data = await res.json();
-      setBrief(data.brief);
+      const summary = data.brief?.chiefComplaint || spokenText;
       updatePatient({
-        complaint: data.brief.chiefComplaint,
-        duration: data.brief.duration,
-        history: data.brief.medicalHistory,
+        complaint: summary,
+        duration: data.brief?.duration || patient.duration,
       });
-      speak(
-        `Doctor brief ready. Chief complaint: ${data.brief.chiefComplaint}. Duration: ${data.brief.duration}.`,
-        'en-IN'
-      );
+      await translateExplanation(summary, readLang);
     } catch {
-      const fallback = buildFallbackBrief(spokenText, patient, customHistory);
-      setBrief(fallback);
+      const fallback = buildFallbackBrief(spokenText, patient);
       updatePatient({
         complaint: fallback.chiefComplaint,
         duration: fallback.duration,
-        history: fallback.medicalHistory,
       });
-      speak(
-        `Doctor brief ready. Chief complaint: ${fallback.chiefComplaint}.`,
-        'en-IN'
-      );
+      await translateExplanation(fallback.chiefComplaint, readLang);
     } finally {
       setLoading(false);
     }
   };
 
-  const speakPatientConfirmation = () => {
-    const msgs = {
-      'en-IN': `Your 3-point symptom summary is ready for ${patient.doctor}: ${brief.chiefComplaint} for ${brief.duration}.`,
-      'hi-IN': `${patient.doctor} के लिए आपका 3-बिंदु सारांश तैयार है: ${brief.chiefComplaint}, अवधि ${brief.duration}।`,
-      'te-IN': `${patient.doctor} కోసం మీ 3-పాయింట్ల సారాంశం సిద్ధంగా ఉంది: ${brief.chiefComplaint}.`,
-      'ta-IN': `${patient.doctor} அவர்களுக்கான உங்கள் 3-புள்ளி சுருக்கம் தயாராக உள்ளது: ${brief.chiefComplaint}.`,
-      'kn-IN': `${patient.doctor} ಅವರಿಗಾಗಿ ನಿಮ್ಮ 3-ಅಂಶಗಳ ಸಾರಾಂಶ ಸಿದ್ಧವಾಗಿದೆ: ${brief.chiefComplaint}.`,
-    };
-    speak(msgs[language] || msgs['en-IN'], language);
+  const handleCentralMicToggle = () => {
+    if (voice.isListening) {
+      voice.stopListening();
+    } else {
+      voice.startListening(language, (finalText) => {
+        handleGenerateBrief(finalText);
+      });
+    }
+  };
+
+  const handleReadAloud = async () => {
+    const baseSource = patient.complaint || explanationText;
+    const textToSpeak = readLang === 'en-IN'
+      ? baseSource
+      : await translateExplanation(baseSource, readLang);
+    voice.speak(textToSpeak, readLang);
+  };
+
+  const handleLanguageDropdownChange = async (e) => {
+    const nextCode = e.target.value;
+    setReadLang(nextCode);
+    await translateExplanation(patient.complaint || explanationText, nextCode);
+  };
+
+  const handleConfirmContinue = () => {
+    setConfirmedMsg(t('confirmedContinueNotice'));
+    voice.speak(explanationText, readLang);
+    setTimeout(() => {
+      navigate('/module/translator');
+    }, 650);
   };
 
   return (
     <ModuleShell
       activeModuleId="brief"
-      simulatedChips={INTAKE_CHIPS.map((c) => ({ label: c.label, text: c.text }))}
-      onVoiceTranscript={(text) => handleGenerateBrief(text, historyText)}
+      simulatedChips={[
+        { label: 'Fever & Cough', text: 'Mujhe 3 din se bukhar aur khansi hai, shaam ko thakan lagti hai.' },
+        { label: 'Stomach Pain', text: 'Naku 2 rojulu ga kadupu noppi mariyu acidity ga undi after lunch.' },
+      ]}
+      onVoiceTranscript={(text) => handleGenerateBrief(text)}
     >
+      {/* Header & Navigation (No descriptive subtitle under heading) */}
       <div className="sv-workspace-header">
         <div>
           <span className="sv-eyebrow">
@@ -146,9 +172,6 @@ export default function ModuleBrief() {
           <h1 className="sv-page-title">
             {isDoctor ? t('briefTitleDoctor') : t('briefTitlePatient')}
           </h1>
-          <p className="sv-page-subtitle">
-            {isDoctor ? t('briefSubDoctor') : t('briefSubPatient')}
-          </p>
         </div>
         <Link to="/module/translator" className="sv-btn-primary">
           {isDoctor ? t('startConsultTranslatorBtn') : t('openTranslatorBtn')}
@@ -156,141 +179,170 @@ export default function ModuleBrief() {
       </div>
 
       <div style={{ display: 'grid', gap: '24px', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))' }}>
-        <section className="sv-card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#004540' }}>
-              {t('patientVoiceIntake')} ({langMeta.name})
+        {/* LEFT CARD: Patient Voice Intake */}
+        <MotionCard index={0} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#0d4a3e' }}>
+              {t('patientVoiceIntake')}
             </h2>
-            <span style={{ fontSize: '12px', fontWeight: 700, background: '#f5f2ea', padding: '4px 10px', borderRadius: '999px', color: '#004540' }}>
-              {t('regionalTag')}
+            <span
+              aria-hidden="true"
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '999px',
+                background: '#e5f2ea',
+                color: '#0d4a3e',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" strokeWidth="2.2" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
             </span>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            {INTAKE_CHIPS.map((chip) => (
-              <button
-                key={chip.label}
-                type="button"
-                className="sv-workspace-chip"
-                onClick={() => handleGenerateBrief(chip.text, chip.history)}
-              >
-                {chip.label}
-              </button>
-            ))}
-          </div>
-
-          <div>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#4c7068', marginBottom: '6px' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <label
+              htmlFor="brief-captured-speech"
+              style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#4c7068', letterSpacing: '0.06em', marginBottom: '8px' }}
+            >
               {t('capturedSpeechLabel')}
             </label>
             <textarea
-              rows={3}
+              id="brief-captured-speech"
+              rows={6}
               value={intakeText}
               onChange={(e) => setIntakeText(e.target.value)}
               style={{
                 width: '100%',
-                padding: '11px 13px',
-                borderRadius: '10px',
-                border: '1.5px solid rgba(12, 74, 62, 0.16)',
-                fontSize: '14.5px',
+                flex: 1,
+                minHeight: '150px',
+                padding: '14px 16px',
+                borderRadius: '12px',
+                border: '1.5px solid rgba(13, 74, 62, 0.18)',
+                background: '#faf8f3',
+                fontSize: '15px',
+                lineHeight: 1.5,
+                resize: 'vertical',
               }}
             />
           </div>
 
-          <div>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#4c7068', marginBottom: '6px' }}>
-              {t('existingConditionsLabel')}
-            </label>
-            <input
-              type="text"
-              value={historyText}
-              onChange={(e) => setHistoryText(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '10px 13px',
-                borderRadius: '10px',
-                border: '1.5px solid rgba(12, 74, 62, 0.16)',
-                fontSize: '14px',
-              }}
-            />
+          {/* Bottom center circular deep-green mic integrated with VoiceOrb3D */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', paddingTop: '6px' }}>
+            <VoiceOrb3D isListening={voice.isListening} size={138}>
+              <button
+                type="button"
+                className={`sv-circle-mic-btn ${voice.isListening ? 'is-listening' : ''}`}
+                onClick={handleCentralMicToggle}
+                aria-label={voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
+              >
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" rx="3" fill="#ffffff" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+              </button>
+            </VoiceOrb3D>
+            <span style={{ fontSize: '13.5px', fontWeight: 700, color: voice.isListening ? '#b71c1c' : '#0d4a3e' }}>
+              {voice.isListening ? t('tapToStopBtn') : t('tapToSpeakBtn')}
+            </span>
+          </div>
+        </MotionCard>
+
+        {/* RIGHT CARD: Translated Speech & Clinical Notes */}
+        <MotionCard index={1} style={{ background: 'rgba(247, 245, 238, 0.92)', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
+            <div>
+              <span className="sv-eyebrow">{t('translatedNotesEyebrow')}</span>
+              <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#0d4a3e' }}>
+                {displayName} ({displayAge} {t('yearsWord')})
+              </h2>
+            </div>
+            <span style={{ background: '#d9edd4', color: '#0d4a3e', fontWeight: 700, padding: '5px 12px', borderRadius: '999px', fontSize: '12px' }}>
+              {briefDoctorBadge(patient.doctor)}
+            </span>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: 'auto' }}>
+          {/* Single large EXPLANATION output container */}
+          <div
+            style={{
+              background: '#fff',
+              borderRadius: '14px',
+              border: '1.5px solid rgba(13, 74, 62, 0.14)',
+              borderLeft: '5px solid #0d4a3e',
+              padding: '18px 20px',
+              flex: 1,
+              minHeight: '170px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+            }}
+          >
+            <div style={{ fontSize: '12px', fontWeight: 700, color: '#d98617', letterSpacing: '0.07em' }}>
+              {t('explanationLabel')}
+            </div>
+            <p style={{ fontSize: '16.5px', fontWeight: 600, color: '#0d4a3e', lineHeight: 1.55, margin: 0 }}>
+              {translatingOutput ? '...' : explanationText}
+            </p>
+          </div>
+
+          {/* Read Brief Aloud with interactive language dropdown */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+            <button type="button" className="sv-btn-secondary" onClick={handleReadAloud}>
+              🔊 {t('readBriefAloud')}
+            </button>
+
+            <select
+              aria-label={t('preferredLanguage')}
+              value={readLang}
+              onChange={handleLanguageDropdownChange}
+              className="sv-form-input"
+              style={{ width: 'auto', minWidth: '140px', padding: '8px 12px', fontWeight: 700 }}
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {confirmedMsg && (
+            <div style={{ background: '#d9edd4', color: '#0d4a3e', padding: '9px 14px', borderRadius: '10px', fontSize: '13px', fontWeight: 700 }}>
+              ✓ {confirmedMsg}
+            </div>
+          )}
+
+          {/* Action buttons at bottom */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: 'auto', paddingTop: '6px' }}>
             <button
               type="button"
               className="sv-btn-primary"
               disabled={loading}
-              onClick={() => handleGenerateBrief(intakeText, historyText)}
+              onClick={() => handleGenerateBrief(intakeText)}
             >
               {loading ? t('generatingBrief') : t('generateBriefBtn')}
             </button>
-            <button type="button" className="sv-btn-secondary" onClick={speakPatientConfirmation}>
-              🔊 {t('confirmVoiceBtn')} ({langMeta.short})
-            </button>
-          </div>
-        </section>
 
-        <section className="sv-card" style={{ background: '#faf8f3', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
-            <div>
-              <span className="sv-eyebrow">{t('clinicalSummaryHeading')}</span>
-              <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#004540' }}>
-                {brief.patientName} ({brief.age} {t('yearsWord')})
-              </h2>
-            </div>
-            <span style={{ background: '#d9edd4', color: '#004540', fontWeight: 700, padding: '5px 12px', borderRadius: '999px', fontSize: '12px' }}>
-              {t('syncedFor')} {brief.doctor}
-            </span>
-          </div>
-
-          <div style={{ display: 'grid', gap: '12px' }}>
-            <div style={{ background: '#fff', padding: '14px 16px', borderRadius: '12px', borderLeft: '4px solid #0c4a3e' }}>
-              <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#d98617', letterSpacing: '0.06em' }}>
-                {t('chiefComplaintLabel')}
-              </div>
-              <p style={{ fontSize: '16px', fontWeight: 700, color: '#004540', marginTop: '3px' }}>
-                {brief.chiefComplaint}
-              </p>
-            </div>
-
-            <div style={{ background: '#fff', padding: '14px 16px', borderRadius: '12px', borderLeft: '4px solid #ffa737' }}>
-              <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#0c4a3e', letterSpacing: '0.06em' }}>
-                {t('durationLabel')}
-              </div>
-              <p style={{ fontSize: '16px', fontWeight: 700, color: '#004540', marginTop: '3px' }}>
-                {brief.duration}
-              </p>
-            </div>
-
-            <div style={{ background: '#fff', padding: '14px 16px', borderRadius: '12px', borderLeft: '4px solid #0c4a3e' }}>
-              <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#d98617', letterSpacing: '0.06em' }}>
-                {t('medicalHistoryLabel')}
-              </div>
-              <p style={{ fontSize: '15px', fontWeight: 600, color: '#004540', marginTop: '3px', lineHeight: 1.45 }}>
-                {brief.medicalHistory}
-              </p>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginTop: 'auto' }}>
             <button
               type="button"
               className="sv-btn-secondary"
-              onClick={() =>
-                speak(
-                  `Brief for ${brief.doctor}. Patient ${brief.patientName}. Chief complaint: ${brief.chiefComplaint}. Duration: ${brief.duration}. History: ${brief.medicalHistory}.`,
-                  'en-IN'
-                )
-              }
+              style={{ borderColor: '#0d4a3e', background: '#fff' }}
+              onClick={handleConfirmContinue}
             >
-              🔊 {t('readBriefAloud')}
+              ✓ {t('confirmContinueBtn')}
             </button>
-            <span style={{ fontSize: '12px', color: '#4c7068' }}>
-              {t('autoAttachedNote')}
-            </span>
           </div>
-        </section>
+        </MotionCard>
       </div>
     </ModuleShell>
   );
+}
+
+function briefDoctorBadge(doctor) {
+  return doctor || 'Dr. Ananya Rao';
 }

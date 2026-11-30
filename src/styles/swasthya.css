@@ -2150,3 +2150,115 @@ h1 a, h2 a, h3 a, p a {
   border-color: #d34c4a;
   color: #fff;
 }
+
+/* ============================================================
+   3D GLASSMORPHIC DEPTH & VOICE ORB LAYOUTS
+   ============================================================ */
+.sv-glass-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(13, 74, 62, 0.12);
+  box-shadow: 0 10px 30px rgba(13, 74, 62, 0.06), 0 2px 8px rgba(13, 74, 62, 0.04);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  will-change: transform;
+}
+
+.sv-glass-card:hover {
+  border-color: rgba(13, 74, 62, 0.24);
+  box-shadow: 0 22px 46px rgba(13, 74, 62, 0.14), 0 6px 16px rgba(13, 74, 62, 0.07);
+}
+
+.sv-module-card {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+.sv-circle-mic-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  background: linear-gradient(145deg, #0d4a3e, #126958);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 28px rgba(13, 74, 62, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.sv-circle-mic-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 16px 34px rgba(13, 74, 62, 0.36);
+}
+
+.sv-circle-mic-btn.is-listening {
+  background: linear-gradient(145deg, #b71c1c, #e53935);
+  box-shadow: 0 0 0 8px rgba(229, 57, 53, 0.18), 0 14px 30px rgba(183, 28, 28, 0.35);
+}
+
+.sv-speaker-icon-btn {
+  align-items: center;
+  background: #f5f2ea;
+  border: 1px solid rgba(13, 74, 62, 0.18);
+  border-radius: 999px;
+  color: #0d4a3e;
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 6px;
+  padding: 6px 12px;
+  transition: all 0.2s ease;
+}
+
+.sv-speaker-icon-btn:hover {
+  background: #0d4a3e;
+  color: #fff;
+}
+
+.sv-translator-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+  position: relative;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.sv-translator-center-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.sv-translator-role-pill {
+  background: #f7f5ee;
+  border: 1.5px solid rgba(13, 74, 62, 0.24);
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(13, 74, 62, 0.14);
+  color: #0d4a3e;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .sv-translator-split {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .sv-translator-center-orb {
+    position: static;
+    transform: none;
+    margin: 4px auto;
+  }
+}

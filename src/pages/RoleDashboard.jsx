@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import SettingsMenu from '../components/SettingsMenu';
 import { ROLE_META, usePatient } from '../context/PatientContext';
@@ -122,7 +123,15 @@ export default function RoleDashboard({ expectedRole }) {
             </div>
           </div>
 
-          <div className="sv-modules-grid">
+          <motion.div
+            className="sv-modules-grid"
+            initial="hidden"
+            animate="visible"
+            variants={{
+              hidden: {},
+              visible: { transition: { staggerChildren: 0.08 } },
+            }}
+          >
             {allowedModules.map((mod) => {
               const loc = MODULES_I18N[mod.id]?.[language] || MODULES_I18N[mod.id]?.['en-IN'];
               const cardTitle =
@@ -145,18 +154,28 @@ export default function RoleDashboard({ expectedRole }) {
                     : loc?.cta || mod.cta;
 
               return (
-                <Link key={mod.id} to={mod.path} className="sv-module-card">
-                  <div className="sv-module-card__overlay" />
-                  <h2 className="sv-module-card__title">{cardTitle}</h2>
-                  <p className="sv-module-card__desc">{cardSummary}</p>
-                  <span className="sv-module-card__button">
-                    {cardCta}
-                    <span aria-hidden="true">→</span>
-                  </span>
-                </Link>
+                <motion.div
+                  key={mod.id}
+                  variants={{
+                    hidden: { opacity: 0, y: 20, scale: 0.98 },
+                    visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.35, ease: 'easeOut' } },
+                  }}
+                  whileHover={{ y: -6, rotateX: 2, rotateY: -2, transition: { duration: 0.2 } }}
+                  style={{ transformPerspective: 1000 }}
+                >
+                  <Link to={mod.path} className="sv-module-card" style={{ height: '100%' }}>
+                    <div className="sv-module-card__overlay" />
+                    <h2 className="sv-module-card__title">{cardTitle}</h2>
+                    <p className="sv-module-card__desc">{cardSummary}</p>
+                    <span className="sv-module-card__button">
+                      {cardCta}
+                      <span aria-hidden="true">→</span>
+                    </span>
+                  </Link>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </main>
     </div>

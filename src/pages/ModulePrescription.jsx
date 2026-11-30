@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ModuleShell from '../components/ModuleShell';
+import MotionCard from '../components/MotionCard';
 import { usePatient } from '../context/PatientContext';
 import { LANGUAGES, LOCAL_RX_PRESETS } from '../data/swasthyaData';
 import { useVoiceEngine } from '../hooks/useVoiceEngine';
@@ -113,7 +114,7 @@ export default function ModulePrescription() {
         </button>
       </div>
 
-      <section className="sv-card" style={{ marginBottom: '22px' }}>
+      <MotionCard index={0} style={{ marginBottom: '22px' }}>
         <div style={{ display: 'grid', gap: '20px', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', alignItems: 'center' }}>
           <div>
             <div style={{ fontSize: '12px', fontWeight: 700, color: '#4c7068', marginBottom: '10px', letterSpacing: '0.05em' }}>
@@ -159,7 +160,7 @@ export default function ModulePrescription() {
             )}
           </div>
         </div>
-      </section>
+      </MotionCard>
 
       <div style={{ display: 'grid', gap: '20px', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))' }}>
         {prescription.medicines.map((med, idx) => {
@@ -168,7 +169,7 @@ export default function ModulePrescription() {
           const mealText = mealDict[med.timing.meal] || med.timing.meal;
 
           return (
-            <section key={med.name} className="sv-card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <MotionCard key={med.name} index={idx + 1} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
                 <div>
                   <span className="sv-eyebrow">{t('medicineWord')} {idx + 1} · {med.duration}</span>
@@ -264,7 +265,7 @@ export default function ModulePrescription() {
                   <span>{reminderOn ? `🔔 ${t('reminderOn')}` : `🔕 ${t('reminderOff')}`}</span>
                 </button>
               </div>
-            </section>
+            </MotionCard>
           );
         })}
       </div>

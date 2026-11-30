@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ModuleShell from '../components/ModuleShell';
+import MotionCard from '../components/MotionCard';
 import { usePatient } from '../context/PatientContext';
 import { FLOOR_MAP_NODES, FLOOR_MAP_PATHS, LOCAL_NAV_FALLBACK } from '../data/swasthyaData';
 import { useVoiceEngine } from '../hooks/useVoiceEngine';
@@ -251,7 +252,7 @@ export default function ModuleNavigation() {
       )}
 
       <div style={{ display: 'grid', gap: '24px', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))' }}>
-        <section className="sv-card">
+        <MotionCard index={0}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <strong style={{ fontSize: '16px', color: '#004540' }}>
               {hospitalMapConfig.customMapImage
@@ -325,9 +326,9 @@ export default function ModuleNavigation() {
                 );
               })}
           </svg>
-        </section>
+        </MotionCard>
 
-        <section className="sv-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <MotionCard index={1} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
             <span className="sv-eyebrow">{t('turnByTurnRoute')}</span>
             <h2 style={{ fontSize: '21px', fontWeight: 700, color: '#004540' }}>{routeData.label}</h2>
@@ -375,7 +376,7 @@ export default function ModuleNavigation() {
           <button type="button" className="sv-btn-primary" onClick={speakDirections} style={{ marginTop: 'auto', width: 'max-content' }}>
             🔊 {t('speakDirectionsBtn')}
           </button>
-        </section>
+        </MotionCard>
       </div>
     </ModuleShell>
   );
