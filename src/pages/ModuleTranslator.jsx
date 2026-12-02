@@ -42,12 +42,8 @@ export default function ModuleTranslator() {
   const [patientTargetLang, setPatientTargetLang] = useState(language || 'en-IN');
   const [readAloudLang, setReadAloudLang] = useState(language || 'en-IN');
 
-  const [doctorText, setDoctorText] = useState(
-    'Take Dolo 650 only if temperature is above 100 degrees, always after food.'
-  );
-  const [patientText, setPatientText] = useState(
-    'Doctor sahab, mujhe 3 din se halka bukhar aur sookhi khansi hai.'
-  );
+  const [doctorText, setDoctorText] = useState('');
+  const [patientText, setPatientText] = useState('');
   const [translating, setTranslating] = useState(false);
   const [generatingBrief, setGeneratingBrief] = useState(false);
   const [statusNotice, setStatusNotice] = useState('');
@@ -57,26 +53,7 @@ export default function ModuleTranslator() {
     setReadAloudLang(language || 'en-IN');
   }, [language]);
 
-  const [messages, setMessages] = useState([
-    {
-      id: 'init-1',
-      speaker: 'patient',
-      originalLang: 'hi-IN',
-      originalText: 'Doctor sahab, mujhe 3 din se halka bukhar aur sookhi khansi hai.',
-      translatedLang: 'en-IN',
-      translatedText: 'Doctor, I have had a mild fever and dry cough for the past 3 days.',
-      timestamp: '10:14 AM',
-    },
-    {
-      id: 'init-2',
-      speaker: 'doctor',
-      originalLang: 'en-IN',
-      originalText: 'Okay, let us check your throat and blood sugar today.',
-      translatedLang: language,
-      translatedText: 'Okay, let us check your throat and blood sugar today.',
-      timestamp: '10:15 AM',
-    },
-  ]);
+  const [messages, setMessages] = useState([]);
 
   const translateString = async (clean, direction, targetLanguage) => {
     try {
@@ -513,51 +490,57 @@ export default function ModuleTranslator() {
             type="button"
             className="sv-btn-secondary"
             style={{ padding: '6px 12px', fontSize: '13px' }}
-            onClick={() => setMessages((prev) => prev.slice(0, 2))}
+            onClick={() => setMessages([])}
           >
             {t('resetFeed')}
           </button>
         </div>
 
         <div style={{ display: 'grid', gap: '12px', maxHeight: '260px', overflowY: 'auto', paddingRight: '4px' }}>
-          {messages.map((msg) => {
-            const isPatientMsg = msg.speaker === 'patient';
-            return (
-              <div
-                key={msg.id}
-                style={{
-                  background: isPatientMsg ? '#fffaf0' : '#f4faf3',
-                  borderLeft: `4px solid ${isPatientMsg ? '#ffa737' : '#0d4a3e'}`,
-                  borderRadius: '10px',
-                  padding: '12px 15px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'flex-start',
-                  gap: '14px',
-                }}
-              >
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#4c7068', marginBottom: '4px' }}>
-                    {isPatientMsg ? t('patientHeading').toUpperCase() : t('doctorHeading').toUpperCase()} · {msg.timestamp}
-                  </div>
-                  <p style={{ fontSize: '13.5px', color: '#4c7068', marginBottom: '4px' }}>
-                    {msg.originalText}
-                  </p>
-                  <p style={{ fontSize: '15px', fontWeight: 700, color: '#0d4a3e' }}>
-                    {msg.translatedText}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="sv-btn-secondary"
-                  style={{ flexShrink: 0, padding: '6px 12px', fontSize: '12.5px' }}
-                  onClick={() => voice.speak(msg.translatedText, msg.translatedLang)}
+          {messages.length === 0 ? (
+            <div style={{ padding: '16px', borderRadius: '10px', background: '#faf8f3', color: '#4c7068', fontSize: '13.5px', textAlign: 'center' }}>
+              Tap the microphone or type a message above to start translating.
+            </div>
+          ) : (
+            messages.map((msg) => {
+              const isPatientMsg = msg.speaker === 'patient';
+              return (
+                <div
+                  key={msg.id}
+                  style={{
+                    background: isPatientMsg ? '#fffaf0' : '#f4faf3',
+                    borderLeft: `4px solid ${isPatientMsg ? '#ffa737' : '#0d4a3e'}`,
+                    borderRadius: '10px',
+                    padding: '12px 15px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    gap: '14px',
+                  }}
                 >
-                  🔊 {t('replayBtn')}
-                </button>
-              </div>
-            );
-          })}
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#4c7068', marginBottom: '4px' }}>
+                      {isPatientMsg ? t('patientHeading').toUpperCase() : t('doctorHeading').toUpperCase()} · {msg.timestamp}
+                    </div>
+                    <p style={{ fontSize: '13.5px', color: '#4c7068', marginBottom: '4px' }}>
+                      {msg.originalText}
+                    </p>
+                    <p style={{ fontSize: '15px', fontWeight: 700, color: '#0d4a3e' }}>
+                      {msg.translatedText}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="sv-btn-secondary"
+                    style={{ flexShrink: 0, padding: '6px 12px', fontSize: '12.5px' }}
+                    onClick={() => voice.speak(msg.translatedText, msg.translatedLang)}
+                  >
+                    🔊 {t('replayBtn')}
+                  </button>
+                </div>
+              );
+            })
+          )}
         </div>
       </MotionCard>
     </ModuleShell>
